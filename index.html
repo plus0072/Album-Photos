@@ -183,6 +183,7 @@ legend{font:500 1rem var(--f-display);padding:0 8px 0 0}
       <label for="es">วันที่เริ่ม<input id="es" type="date" required></label>
       <label for="ee">วันที่สิ้นสุด<input id="ee" type="date"></label>
       <label for="eu">ลิงก์ Google Photos<input id="eu" type="url" placeholder="https://photos.app.goo.gl/..."></label>
+      <label for="ec">ลิงก์รูปปก (ไม่บังคับ)<input id="ec" type="url" placeholder="https://lh3.googleusercontent.com/..."></label>
       <div class="btns">
         <button type="submit">บันทึก</button>
         <button type="button" id="ecancel" class="ghost">ยกเลิก</button>
@@ -242,7 +243,18 @@ async function api(action,p){
   const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action,code:adminCode},p||{}))});
   const j=await r.json();if(!j.ok)throw new Error(j.error||"error");return j;
 }
-async function reload(){const j=await api("list");albums=j.albums;members=j.members;loaded=true;clearTimeout(loadTimer);render();renderMembers()}
+async function reload(){const j=await api("list");albums=j.albums;members=j.members;loaded=true;clearTimeout(loadTimer);render();renderMembers();fillCovers()}
+/* อัลบั้มที่ยังไม่มีภาพปก: ดึงรูปแรกจากลิงก์มาแสดงทันทีโดยไม่ต้องกดเข้าไป */
+const tried=new Set();let covering=false;
+async function fillCovers(){
+  if(covering)return;covering=true;
+  for(const a of albums.slice()){
+    if(a.cover||!isHttps(a.url)||cache[a.id]||tried.has(a.id))continue;
+    tried.add(a.id);
+    try{const j=await api("photos",{id:a.id});cache[a.id]=j.photos.map((u,i)=>({id:a.id+"_"+i,src:u}));render()}catch(e){}
+  }
+  covering=false;
+}
 async function addAlbum(a){return run(async()=>{await api("addAlbum",{album:a});await reload()})}
 async function addMember(name){return run(async()=>{await api("addMember",{name});await reload()})}
 async function removeMember(id){return run(async()=>{await api("removeMember",{id});await reload()})}
@@ -340,7 +352,7 @@ function closeAlbum(){
 }
 function fillEdit(){
   const a=albums.find(x=>x.id===view);if(!a)return;
-  $("et").value=a.title||"";$("es").value=a.start||"";$("ee").value=a.end||"";$("eu").value=a.url||"";
+  $("et").value=a.title||"";$("ec").value=a.cover||"";$("es").value=a.start||"";$("ee").value=a.end||"";$("eu").value=a.url||"";
   armedA=false;$("edel").textContent="ลบอัลบั้ม";
 }
 function renderDetail(){
@@ -471,9 +483,10 @@ $("ecancel").addEventListener("click",()=>{editing=false;renderDetail()});
 $("editform").addEventListener("submit",async e=>{
   e.preventDefault();
   const a=albums.find(x=>x.id===view);if(!a)return;
-  const u=$("eu").value.trim();
+  const u=$("eu").value.trim(),c=$("ec").value.trim(),cv=(u!==(a.url||"")&&c===(a.cover||""))?"":c;
+  if(c&&!isHttps(c)){dsay("ลิงก์รูปปกต้องขึ้นต้นด้วย https://");return}
   if(u&&!isHttps(u)){dsay("ลิงก์ต้องขึ้นต้นด้วย https://");return}
-  const ok=await run(async()=>{await api("update",{id:a.id,fields:{title:$("et").value.trim(),start:$("es").value,end:$("ee").value||"",url:u,cover:u!==(a.url||"")?"":(a.cover||"")}});await reload();delete cache[a.id];loadPhotos(a.id)},dsay);
+  const ok=await run(async()=>{await api("update",{id:a.id,fields:{title:$("et").value.trim(),start:$("es").value,end:$("ee").value||"",url:u,cover:cv}});await reload();delete cache[a.id];loadPhotos(a.id)},dsay);
   if(ok){editing=false;dsay("บันทึกแล้ว");renderDetail()}
 });
 $("edel").addEventListener("click",()=>{
