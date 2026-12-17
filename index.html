@@ -155,19 +155,21 @@ legend{font:500 1rem var(--f-display);padding:0 8px 0 0}
       </div>
     </fieldset>
     <fieldset>
-      <legend>แอดมิน</legend>
+      <legend>เข้าสู่ระบบ</legend>
       <form id="login" class="row">
-        <label for="code">รหัสแอดมิน<input id="code" type="password" inputmode="numeric" autocomplete="off" required></label>
-        <button type="submit">เข้าสู่โหมดแอดมิน</button>
+        <label for="code">รหัสผ่าน<input id="code" type="password" autocomplete="off" required></label>
+        <button type="submit">เข้าสู่ระบบ</button>
         <span id="loginmsg" class="err" role="alert"></span>
       </form>
       <div id="admintools" hidden>
         <form id="addMember" class="row">
-          <label for="mname">เพิ่มสมาชิก<input id="mname" required maxlength="40" placeholder="ชื่อสมาชิก"></label>
-          <button type="submit">เพิ่มสมาชิก</button>
+          <label for="mname">เพิ่มผู้ใช้<input id="mname" required maxlength="40" placeholder="ชื่อ"></label>
+          <label for="mcode">รหัส<input id="mcode" required maxlength="30" autocomplete="off" placeholder="รหัสผ่านของผู้ใช้"></label>
+          <label for="mrole">สถานะ<select id="mrole"><option value="User">User</option><option value="Admin">Admin</option></select></label>
+          <button type="submit">เพิ่มผู้ใช้</button>
         </form>
         <ul class="chips" id="members"></ul>
-        <p class="sub">เพิ่มอัลบั้มใหม่ แล้วเข้าไปอัปโหลดรูปในอัลบั้ม</p>
+        <p class="sub">เพิ่มอัลบั้มใหม่</p>
         <form id="add" class="afields">
           <label for="n">ชื่ออัลบั้ม<input id="n" required maxlength="80" placeholder="เช่น ทริปเชียงใหม่"></label>
           <label for="u">ลิงก์ Google Photos (ไม่บังคับ)<input id="u" type="url" placeholder="https://photos.app.goo.gl/..."></label>
@@ -261,6 +263,7 @@ let albums=[],members=[],photos=[];
 let phmap=LS.get("phmap",{}),likedMode=false;
 let pHearts=new Set(LS.get("phearts",[])),onlyPFav=false,lbPhotos=[];
 let saving=false;
+let role=SS.get("role")||"";
 let loaded=false,admin=!!adminCode,cache={};
 let view=null,editing=false,armedP=null,armedA=false,uploading=false;
 const FALLBACK=[{id:"a1",title:"69ภาพอื่นๆ",start:"2026-09-08",end:"2026-12-06",count:69,url:"https://photos.app.goo.gl/tTr6noEo2hKoAxhg8"}];
@@ -273,7 +276,7 @@ function isHttps(u){return typeof u==="string"&&u.startsWith("https://")}
 function blobUrl(id){return "/_blob/"+id}
 async function run(fn,out){
   out=out||say;
-  try{await fn();return true}catch(e){out(e&&e.message==="unauthorized"?"รหัสแอดมินไม่ถูกต้อง":"บันทึกไม่ได้ ลองใหม่อีกครั้ง");return false}
+  try{await fn();return true}catch(e){out(e&&e.message==="unauthorized"?"รหัสไม่ถูกต้อง หรือหมดสิทธิ์ กรุณาเข้าสู่ระบบใหม่":e&&e.message==="forbidden"?"ไม่มีสิทธิ์ทำรายการนี้ (เฉพาะ Admin)":e&&e.message==="locked"?"ลองผิดหลายครั้ง รอสักครู่แล้วลองใหม่":e&&e.message&&e.message!=="error"&&e.message.length<60&&/[ก-๙]/.test(e.message)?e.message:"บันทึกไม่ได้ ลองใหม่อีกครั้ง");return false}
 }
 function togglePH(k,aid){if(pHearts.has(k))pHearts.delete(k);else{pHearts.add(k);if(aid)phmap[k]=aid}LS.set("phearts",[...pHearts]);LS.set("phmap",phmap)}
 function pushNav(t){try{history.pushState({t},"")}catch(e){}}
@@ -285,7 +288,9 @@ async function api(action,p){
   const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action,code:adminCode},p||{}))});
   const j=await r.json();if(!j.ok)throw new Error(j.error||"error");return j;
 }
-async function reload(){const j=await api("list");albums=j.albums;members=j.members;loaded=true;clearTimeout(loadTimer);render();renderMembers();fillCovers()}
+async function reload(){const j=await api("list");albums=j.albums;members=j.members||[];
+  if(adminCode){if(j.me){role=j.me.role;admin=true;SS.set("role",role)}else{adminCode="";role="";admin=false;SS.set("code",null);SS.set("role",null)}applyAdmin()}
+  loaded=true;clearTimeout(loadTimer);render();renderMembers();fillCovers()}
 /* อัลบั้มที่ยังไม่มีภาพปก: ดึงรูปแรกจากลิงก์มาแสดงทันทีโดยไม่ต้องกดเข้าไป */
 const tried=new Set();let covering=false;
 async function fillCovers(){
@@ -298,7 +303,7 @@ async function fillCovers(){
   covering=false;
 }
 async function addAlbum(a){return run(async()=>{await api("addAlbum",{album:a});await reload()})}
-async function addMember(name){return run(async()=>{await api("addMember",{name});await reload()})}
+async function addMember(name,code,role){return run(async()=>{await api("addMember",{name,code,role});await reload()},msg=>{$("loginmsg").textContent=msg;say(msg)})}
 async function removeMember(id){return run(async()=>{await api("removeMember",{id});await reload()})}
 async function loadPhotos(id){
   dsay("กำลังดาวน์โหลดภาพ…");
@@ -396,14 +401,14 @@ function render(){renderHome();if(view)renderDetail()}
 function renderMembers(){
   const items=[...members].sort((a,b)=>(a.addedAt||0)-(b.addedAt||0)).map(m=>{
     const li=document.createElement("li");
-    const s=document.createElement("span");s.textContent=m.name;
+    const s=document.createElement("span");s.textContent=m.name+" ("+(m.role==="admin"?"Admin":"User")+")";
     const x=document.createElement("button");x.type="button";x.textContent="×";
     x.setAttribute("aria-label","ลบสมาชิก "+m.name);
     x.addEventListener("click",()=>removeMember(m.id));
     li.append(s,x);return li;
   });
   $("members").replaceChildren(...items);
-  $("lede").textContent="กดการ์ดเพื่อดูรูปกิจกรรม"+(members.length?" · สมาชิก "+members.length+" คน":"");
+  $("lede").textContent="กดการ์ดเพื่อดูรูปกิจกรรม";
 }
 
 /* ---------- album detail ---------- */
@@ -434,7 +439,7 @@ function renderDetail(){
   const n=all.length||a.count||0;
   if(n)bits.push(n+" รูป");
   $("dmeta").textContent=bits.join(" · ");
-  $("adminacts").hidden=!w;
+  $("adminacts").hidden=!w;$("edel").hidden=role!=="admin";
   $("addphotos").hidden=true;
   $("editform").hidden=!(w&&editing);
   $("editbtn").textContent=editing?"ปิดการแก้ไข":"แก้ไขอัลบั้ม";
@@ -518,7 +523,7 @@ document.addEventListener("keydown",e=>{
 
 /* ---------- controls ---------- */
 function applyAdmin(){
-  $("fsdisp").hidden=!admin;$("login").hidden=admin;$("admintools").hidden=!admin;$("adminbadge").hidden=!admin;$("loginmsg").textContent="";
+  $("fsdisp").hidden=!admin;$("login").hidden=admin;$("admintools").hidden=!admin;$("addMember").hidden=role!=="admin";$("members").hidden=role!=="admin";$("adminbadge").hidden=!admin;$("loginmsg").textContent="";
 }
 function applySeg(){document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===prefs.layout)))}
 function applyPrefs(){applySeg();
@@ -543,17 +548,17 @@ $("fav").addEventListener("click",e=>{
 });
 $("login").addEventListener("submit",async e=>{
   e.preventDefault();adminCode=$("code").value.trim();
-  try{await api("auth");admin=true;SS.set("code",adminCode);$("code").value="";applyAdmin();render()}
-  catch(x){adminCode="";$("loginmsg").textContent=!API_URL.startsWith("https://")?"ยังไม่ได้ใส่ API_URL (Web App URL) ในไฟล์ index.html":x&&x.message==="unauthorized"?"รหัสแอดมินไม่ตรงกับ ADMIN_CODE ใน Code.gs":"เชื่อมต่อ Apps Script ไม่ได้ ตรวจว่า Deploy เป็น Anyone และใช้ลิงก์ /exec ถูกต้อง"}
+  try{const au=await api("auth");role=au.role;admin=true;SS.set("role",role);SS.set("code",adminCode);$("code").value="";applyAdmin();render()}
+  catch(x){adminCode="";$("loginmsg").textContent=!API_URL.startsWith("https://")?"ยังไม่ได้ใส่ API_URL (Web App URL) ในไฟล์ index.html":x&&x.message==="unauthorized"?"รหัสไม่ถูกต้อง (ตรวจรหัสและสถานะในแท็บ MEMBERS)":x&&x.message==="locked"?"ลองผิดหลายครั้ง รอสักครู่แล้วลองใหม่":"เชื่อมต่อ Apps Script ไม่ได้ ตรวจว่า Deploy เป็น Anyone และใช้ลิงก์ /exec ถูกต้อง"}
 });
-$("logout").addEventListener("click",()=>{admin=false;editing=false;armedP=null;adminCode="";SS.set("code",null);$("panel").hidden=true;$("gear").setAttribute("aria-expanded","false");applyAdmin();render()});
+$("logout").addEventListener("click",()=>{admin=false;role="";SS.set("role",null);editing=false;armedP=null;adminCode="";SS.set("code",null);$("panel").hidden=true;$("gear").setAttribute("aria-expanded","false");applyAdmin();render()});
 $("addMember").addEventListener("submit",async e=>{
   e.preventDefault();
-  const n=$("mname").value.trim();if(!n)return;
+  const n=$("mname").value.trim(),cd=$("mcode").value.trim(),rl=$("mrole").value;if(!n||!cd)return;
   if(saving)return;
   const mb=e.target.querySelector("button[type=submit]"),m0=mb.textContent;
   saving=true;mb.disabled=true;mb.textContent="กำลังบันทึก…";
-  const okM=await addMember(n);saving=false;mb.disabled=false;mb.textContent=m0;
+  const okM=await addMember(n,cd,rl);saving=false;mb.disabled=false;mb.textContent=m0;
   if(okM)e.target.reset();
 });
 $("add").addEventListener("submit",async e=>{
