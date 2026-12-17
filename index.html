@@ -450,7 +450,7 @@ $("fav").addEventListener("click",e=>{
 $("login").addEventListener("submit",async e=>{
   e.preventDefault();adminCode=$("code").value.trim();
   try{await api("auth");admin=true;SS.set("code",adminCode);$("code").value="";applyAdmin();render()}
-  catch(x){adminCode="";$("loginmsg").textContent="รหัสไม่ถูกต้อง หรือเชื่อมต่อไม่ได้"}
+  catch(x){adminCode="";$("loginmsg").textContent=!API_URL.startsWith("https://")?"ยังไม่ได้ใส่ API_URL (Web App URL) ในไฟล์ index.html":x&&x.message==="unauthorized"?"รหัสแอดมินไม่ตรงกับ ADMIN_CODE ใน Code.gs":"เชื่อมต่อ Apps Script ไม่ได้ ตรวจว่า Deploy เป็น Anyone และใช้ลิงก์ /exec ถูกต้อง"}
 });
 $("logout").addEventListener("click",()=>{admin=false;editing=false;armedP=null;adminCode="";SS.set("code",null);applyAdmin();render()});
 $("addMember").addEventListener("submit",async e=>{
