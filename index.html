@@ -60,6 +60,8 @@ legend{font:500 1rem var(--f-display);padding:0 8px 0 0}
 .tools label:first-child{flex:2 1 150px;max-width:220px}
 .tools input,.tools select{padding:3px 7px;font-size:.8rem;border-radius:5px}
 .tools button{padding:4px 10px;font-size:.8rem}
+.tools .ib{display:inline-flex;align-items:center;gap:5px;padding:5px 10px}
+.tools input{flex:1 1 140px;max-width:240px;align-self:flex-end}
 .fav[aria-pressed=true]{background:var(--heart);color:#fff;border-color:var(--heart)}
 .note{color:var(--muted);font-size:.875rem;margin:8px 0 14px;min-height:1.4em}
 .grid{--ratio:3/2;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
@@ -116,7 +118,7 @@ legend{font:500 1rem var(--f-display);padding:0 8px 0 0}
   </header>
 
   <section id="panel" class="panel" hidden>
-    <fieldset>
+    <fieldset id="fsdisp">
       <legend>การแสดงผล</legend>
       <div class="row">
         <label for="size">ขนาดการ์ดและรูป
@@ -154,7 +156,8 @@ legend{font:500 1rem var(--f-display);padding:0 8px 0 0}
 
   <div id="home">
     <div class="tools">
-      <label for="q">ค้นหา<input id="q" type="search" placeholder="ชื่ออัลบั้ม"></label>
+      <button type="button" id="qbtn" class="ghost ib" aria-label="ค้นหา" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+      <input id="q" type="search" placeholder="ค้นหาชื่ออัลบั้ม" aria-label="ค้นหาชื่ออัลบั้ม" hidden>
       <label for="sort">เรียงตาม
         <select id="sort">
           <option value="new">วันที่ ใหม่ไปเก่า</option>
@@ -162,9 +165,7 @@ legend{font:500 1rem var(--f-display);padding:0 8px 0 0}
           <option value="az">ตัวอักษร ก-ฮ / A-Z</option>
           <option value="za">ตัวอักษร ฮ-ก / Z-A</option>
         </select></label>
-      <label for="from">ตั้งแต่วันที่<input id="from" type="date"></label>
-      <label for="to">ถึงวันที่<input id="to" type="date"></label>
-      <button type="button" id="fav" class="ghost fav" aria-pressed="false">เฉพาะที่ถูกใจ</button>
+      <button type="button" id="fav" class="ghost fav ib" aria-pressed="false" aria-label="เฉพาะที่ถูกใจ"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span id="favn">0</span></button>
     </div>
     <p class="note" id="status" role="status">กำลังโหลดอัลบั้ม…</p>
     <div class="grid" id="grid"></div>
@@ -270,12 +271,11 @@ async function loadPhotos(id){
 
 /* ---------- home ---------- */
 function visible(){
-  const q=$("q").value.trim().toLowerCase(),from=$("from").value,to=$("to").value;
+  const q=$("q").value.trim().toLowerCase();
   const fav=$("fav").getAttribute("aria-pressed")==="true";
   const list=albums.filter(a=>
     (!q||String(a.title||"").toLowerCase().includes(q))&&
-    (!from||(a.start||"")>=from)&&(!to||(a.start||"")<=to)&&
-    (!fav||hearts.has(a.id)));
+        (!fav||hearts.has(a.id)));
   const th=new Intl.Collator("th");
   const s=$("sort").value;
   list.sort(s==="new"?(a,b)=>(b.start||"").localeCompare(a.start||"")
@@ -310,14 +310,16 @@ function card(a){
   h.setAttribute("aria-pressed",hearts.has(a.id)?"true":"false");
   h.addEventListener("click",()=>{
     hearts.has(a.id)?hearts.delete(a.id):hearts.add(a.id);
-    LS.set("hearts",[...hearts]);
+    LS.set("hearts",[...hearts]);favCount();
     if($("fav").getAttribute("aria-pressed")==="true")render();
     else h.setAttribute("aria-pressed",hearts.has(a.id)?"true":"false");
   });
   el.append(main,h);
   return el;
 }
+function favCount(){$("favn").textContent=albums.filter(a=>hearts.has(a.id)).length}
 function renderHome(){
+  favCount();
   const g=$("grid");
   g.dataset.size=prefs.size;g.style.setProperty("--ratio",prefs.ratio);
   if(!loaded){g.replaceChildren();return}
@@ -445,7 +447,7 @@ document.addEventListener("keydown",e=>{
 
 /* ---------- controls ---------- */
 function applyAdmin(){
-  $("login").hidden=admin;$("admintools").hidden=!admin;$("adminbadge").hidden=!admin;$("loginmsg").textContent="";
+  $("fsdisp").hidden=!admin;$("login").hidden=admin;$("admintools").hidden=!admin;$("adminbadge").hidden=!admin;$("loginmsg").textContent="";
 }
 function applyPrefs(){
   $("size").value=prefs.size;$("ratio").value=prefs.ratio;
@@ -456,7 +458,11 @@ $("gear").addEventListener("click",()=>{
 });
 [["size","size"],["ratio","ratio"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{prefs[k]=e.target.value;LS.set("prefs",prefs);render()}));
 [["showdates","dates"],["showcounts","counts"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{prefs[k]=e.target.checked;LS.set("prefs",prefs);render()}));
-["q","sort","from","to"].forEach(id=>$(id).addEventListener("input",renderHome));
+["q","sort"].forEach(id=>$(id).addEventListener("input",renderHome));
+$("qbtn").addEventListener("click",()=>{
+  const show=$("q").hidden;$("q").hidden=!show;$("qbtn").setAttribute("aria-expanded",String(show));
+  if(show)$("q").focus();else{$("q").value="";renderHome()}
+});
 $("fav").addEventListener("click",e=>{
   const on=e.currentTarget.getAttribute("aria-pressed")!=="true";
   e.currentTarget.setAttribute("aria-pressed",String(on));renderHome();
@@ -466,7 +472,7 @@ $("login").addEventListener("submit",async e=>{
   try{await api("auth");admin=true;SS.set("code",adminCode);$("code").value="";applyAdmin();render()}
   catch(x){adminCode="";$("loginmsg").textContent=!API_URL.startsWith("https://")?"ยังไม่ได้ใส่ API_URL (Web App URL) ในไฟล์ index.html":x&&x.message==="unauthorized"?"รหัสแอดมินไม่ตรงกับ ADMIN_CODE ใน Code.gs":"เชื่อมต่อ Apps Script ไม่ได้ ตรวจว่า Deploy เป็น Anyone และใช้ลิงก์ /exec ถูกต้อง"}
 });
-$("logout").addEventListener("click",()=>{admin=false;editing=false;armedP=null;adminCode="";SS.set("code",null);applyAdmin();render()});
+$("logout").addEventListener("click",()=>{admin=false;editing=false;armedP=null;adminCode="";SS.set("code",null);$("panel").hidden=true;$("gear").setAttribute("aria-expanded","false");applyAdmin();render()});
 $("addMember").addEventListener("submit",async e=>{
   e.preventDefault();
   const n=$("mname").value.trim();if(!n)return;
