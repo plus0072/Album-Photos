@@ -213,7 +213,7 @@ const SS={
   set(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
 };
 /* >>> วาง Web App URL ของ Apps Script (ขึ้นต้น https://script.google.com/macros/s/.../exec) <<< */
-const API_URL="วาง_WEB_APP_URL_ที่นี่";
+const API_URL="https://script.google.com/macros/s/AKfycbxU5VTLAHA6DpijV3Wo8qXwetiVMM97AvBvWoccIjLZ_INcet6nnueuf_lRTTYODJA5/exec";
 let adminCode=SS.get("code")||"";
 const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
 const prefs=Object.assign({size:"m",ratio:"3/2",dates:true,counts:true},LS.get("prefs",{}));
