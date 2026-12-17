@@ -1,0 +1,96 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>แกลเลอรีอัลบั้ม</title>
+<meta name="claude:search" content="หน้ารวมอัลบั้มรูปที่ลิงก์ไปยังอัลบั้มแชร์ของ Google Photos แสดงเป็นการ์ดมีรูปปก ชื่อ ช่วงวันที่ และปุ่มเปิดอัลบั้ม ใส่ชื่อกับลิงก์เพื่อเพิ่มการ์ดใหม่ ใช้เป็นต้นแบบเว็บแกลเลอรีหลายอัลบั้ม">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500&family=Prompt:wght@500;600&display=swap">
+<style>
+/* Layout: masthead, then a responsive grid of album cards (3:2 covers); add-album form at the end. */
+:root{
+  --bg:#f3f4f2; --surface:#ffffff; --fg:#1c2321; --muted:#5d6864; --line:#d9ddda;
+  --accent:#0f6b5c; --accent-fg:#ffffff; --tile-a:#cfe3dc; --tile-b:#e9d9b8;
+  --f-display:"Prompt","Noto Sans Thai",system-ui,sans-serif;
+  --f-body:"Noto Sans Thai",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141917; --surface:#1d2421; --fg:#eaf0ed; --muted:#9aa7a2; --line:#2e3834;
+  --accent:#5cc8b0; --accent-fg:#0b1512; --tile-a:#244039; --tile-b:#4a3f27; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --surface:#1d2421; --fg:#eaf0ed; --muted:#9aa7a2; --line:#2e3834;
+  --accent:#5cc8b0; --accent-fg:#0b1512; --tile-a:#244039; --tile-b:#4a3f27; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--f-body);margin:0;
+  padding-block:40px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font:600 clamp(1.8rem,5vw,2.6rem)/1.2 var(--f-display);margin:0 0 .4rem;text-wrap:balance}
+.lede{color:var(--muted);margin:0 0 2rem;max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{display:flex;flex-direction:column;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit}
+.card:hover{border-color:var(--accent)}
+.card:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cover{position:relative;aspect-ratio:3/2;background:linear-gradient(135deg,var(--tile-a),var(--tile-b));overflow:hidden}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .ph{position:absolute;inset:0;display:grid;place-items:center;font:500 2.4rem var(--f-display);color:var(--accent);opacity:.55}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.title{font:500 1.05rem/1.35 var(--f-display);overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:.875rem;font-variant-numeric:tabular-nums}
+.tag{align-self:flex-start;margin-top:6px;font-size:.75rem;letter-spacing:.04em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+.open{margin-top:8px;color:var(--accent);font-weight:500;font-size:.9rem}
+form{margin-top:2.5rem;padding:20px;border:1px dashed var(--line);border-radius:10px;display:grid;gap:12px;grid-template-columns:1fr 1.6fr auto;align-items:end}
+label{display:grid;gap:4px;font-size:.85rem;color:var(--muted);min-width:0}
+input{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-width:0;width:100%}
+button{font:500 1rem var(--f-body);background:var(--accent);color:var(--accent-fg);border:0;border-radius:6px;padding:10px 18px;cursor:pointer}
+.note{color:var(--muted);font-size:.85rem;margin-top:1.5rem;max-width:70ch}
+@media(max-width:640px){form{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+  <h1>อัลบั้มของฉัน</h1>
+  <p class="lede">กดการ์ดเพื่อเปิดอัลบั้มใน Google Photos อัลบั้มแรกใช้ลิงก์แชร์จริงที่คุณส่งมา ที่เหลือเป็นตัวอย่างสำหรับดูหน้าตา</p>
+  <div class="grid" id="grid"></div>
+
+  <form id="add">
+    <label for="n">ชื่ออัลบั้ม<input id="n" required placeholder="เช่น ทริปเชียงใหม่"></label>
+    <label for="u">ลิงก์แชร์ Google Photos<input id="u" type="url" required placeholder="https://photos.app.goo.gl/..."></label>
+    <button type="submit">เพิ่มอัลบั้ม</button>
+  </form>
+  <p class="note">การ์ดที่เพิ่มตรงนี้อยู่ในหน้าเท่านั้นและหายเมื่อรีเฟรช ในเว็บจริงรายการอัลบั้มจะเก็บเป็นไฟล์ข้อมูลหนึ่งไฟล์ และรูปปกที่ดึงจาก Google จะแสดงบนเว็บที่โฮสต์เอง ส่วนในหน้าตัวอย่างนี้ระบบบล็อกรูปจากภายนอก จึงเห็นเป็นพื้นสีแทน</p>
+</div>
+
+<script>
+const albums=[
+  {title:"69ภาพอื่นๆ",dates:"8 ก.ย. – 6 ธ.ค.",count:69,
+   url:"https://photos.app.goo.gl/tTr6noEo2hKoAxhg8",
+   cover:"https://lh3.googleusercontent.com/pw/AP1GczP3qL7nPJiswmCdrjl2OluXjUjNeZtQge4DQ0uP3GTDPDt6xo6B_GyfrJNTxVLPFjk1bgqfF9LwWcshOM8qe2oDFpceFtFxVk9PRLSPviSWUfV_e55m=w600-h400-p-k"},
+  {title:"ทะเลหน้าฝน",dates:"ตัวอย่าง",sample:true,url:"#"},
+  {title:"งานครอบครัว",dates:"ตัวอย่าง",sample:true,url:"#"},
+  {title:"อาหารที่ชอบ",dates:"ตัวอย่าง",sample:true,url:"#"}
+];
+const grid=document.getElementById("grid");
+function card(a){
+  const el=document.createElement("a");
+  el.className="card";el.href=a.url;el.target="_blank";el.rel="noopener";
+  const cover=document.createElement("div");cover.className="cover";
+  const ph=document.createElement("div");ph.className="ph";ph.textContent=[...a.title][0]||"";
+  cover.appendChild(ph);
+  if(a.cover){const i=new Image();i.alt="";i.loading="lazy";i.onerror=()=>i.remove();i.src=a.cover;cover.appendChild(i);}
+  const b=document.createElement("div");b.className="body";
+  const t=document.createElement("div");t.className="title";t.textContent=a.title;
+  const m=document.createElement("div");m.className="meta";
+  m.textContent=[a.dates,a.count?a.count+" รูป":""].filter(Boolean).join(" · ");
+  b.append(t,m);
+  if(a.sample){const g=document.createElement("span");g.className="tag";g.textContent="ตัวอย่าง";b.appendChild(g);}
+  const o=document.createElement("span");o.className="open";o.textContent="เปิดใน Google Photos ↗";b.appendChild(o);
+  el.append(cover,b);
+  if(a.sample)el.addEventListener("click",e=>e.preventDefault());
+  return el;
+}
+function render(){grid.replaceChildren(...albums.map(card));}
+render();
+document.getElementById("add").addEventListener("submit",e=>{
+  e.preventDefault();
+  albums.push({title:document.getElementById("n").value.trim(),dates:"เพิ่มใหม่",url:document.getElementById("u").value.trim()});
+  e.target.reset();render();
+});
+</script>
+
+</body></html>
