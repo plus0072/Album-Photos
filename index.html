@@ -1,472 +1,493 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Link Manager — Google Sheet Connector</title>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-1: #0b1120;
-      --bg-2: #111827;
-      --glass: rgba(255, 255, 255, 0.06);
-      --glass-border: rgba(255, 255, 255, 0.12);
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --success: #34d399;
-      --danger: #f87171;
-      --warning: #fbbf24;
-    }
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>แกลเลอรีอัลบั้ม</title>
+<meta name="claude:search" content="เว็บแกลเลอรีรูปหลายอัลบั้ม หน้าแรกเป็นการ์ดอัลบั้ม กดเข้าไปดูรูปทั้งหมดและเปิดดูภาพใหญ่แบบปัดซ้ายขวา มีปุ่มหัวใจ ค้นหา เรียงตามวันที่หรือตัวอักษร กรองช่วงวันที่ ผู้ดูแลที่ใส่รหัสแอดมินอัปโหลดรูป แก้ไขอัลบั้ม ตั้งภาพปก ลบรูป และเพิ่มสมาชิกได้ ลิงก์ Google Photos ใส่เก็บไว้ในอัลบั้มได้">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500&family=Prompt:wght@500;600&display=swap">
+<style>
+/* Layout: header + settings panel on top; "home" view (toolbar + album cards) or "detail" view (album header, photo grid); full-screen swipe lightbox over both. */
+:root{
+  --bg:#f3f4f2; --surface:#ffffff; --fg:#1c2321; --muted:#5d6864; --line:#d9ddda;
+  --accent:#0f6b5c; --accent-fg:#ffffff; --tile-a:#cfe3dc; --tile-b:#e9d9b8;
+  --heart:#d6336c; --danger:#b42318; --scrim:rgba(255,255,255,.88);
+  --lb:#0b0f0e; --lb-fg:#f2f5f4;
+  --f-display:"Prompt","Noto Sans Thai",system-ui,sans-serif;
+  --f-body:"Noto Sans Thai",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141917; --surface:#1d2421; --fg:#eaf0ed; --muted:#9aa7a2; --line:#2e3834;
+  --accent:#5cc8b0; --accent-fg:#0b1512; --tile-a:#244039; --tile-b:#4a3f27;
+  --heart:#ff7a9c; --danger:#ff8a80; --scrim:rgba(20,25,23,.82); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --surface:#1d2421; --fg:#eaf0ed; --muted:#9aa7a2; --line:#2e3834;
+  --accent:#5cc8b0; --accent-fg:#0b1512; --tile-a:#244039; --tile-b:#4a3f27;
+  --heart:#ff7a9c; --danger:#ff8a80; --scrim:rgba(20,25,23,.82); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--f-body);margin:0;
+  padding-block:32px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+.top{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:1.5rem}
+h1{font:600 clamp(1.8rem,5vw,2.6rem)/1.2 var(--f-display);margin:0 0 .3rem;text-wrap:balance}
+h2{font:600 clamp(1.4rem,4vw,2rem)/1.25 var(--f-display);margin:.8rem 0 .2rem;text-wrap:balance;overflow-wrap:anywhere}
+.lede{color:var(--muted);margin:0;max-width:60ch}
+button,select,input{font:inherit;color:var(--fg)}
+button{cursor:pointer;border:0;border-radius:6px;padding:9px 16px;background:var(--accent);color:var(--accent-fg);font-weight:500}
+button:disabled{opacity:.5;cursor:default}
+button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+button.ghost:hover:not(:disabled){border-color:var(--accent)}
+button.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.badge{margin-left:8px;font-size:.72rem;background:var(--accent);color:var(--accent-fg);border-radius:999px;padding:1px 8px}
+label{display:grid;gap:4px;font-size:.85rem;color:var(--muted);min-width:0}
+input:not([type=checkbox]),select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0;width:100%}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 20px 20px;margin-bottom:1.5rem;display:grid;gap:8px}
+fieldset{border:0;border-top:1px solid var(--line);padding:14px 0 0;margin:0;min-width:0}
+fieldset:first-child{border-top:0}
+legend{font:500 1rem var(--f-display);padding:0 8px 0 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:6px}
+.row>label{flex:1 1 150px}
+.chk{display:flex;align-items:center;gap:8px;flex:0 0 auto!important;color:var(--fg);font-size:.95rem}
+.err{color:var(--danger);font-size:.9rem}
+.afields{display:grid;grid-template-columns:1.2fr 1.6fr 1fr auto;gap:12px;align-items:end;margin-top:14px}
+.efields{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.6fr;gap:12px;align-items:end;margin:14px 0}
+.efields .btns{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:12px 0 0}
+.chips li{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 12px;font-size:.9rem}
+.chips button{padding:0 8px;background:transparent;color:var(--muted);font-size:1.1rem;line-height:1.6}
+.sub{margin:16px 0 4px;font-size:.9rem;color:var(--muted)}
+.tools{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr auto;gap:12px;align-items:end;margin-bottom:8px}
+.fav[aria-pressed=true]{background:var(--heart);color:#fff;border-color:var(--heart)}
+.note{color:var(--muted);font-size:.875rem;margin:8px 0 14px;min-height:1.4em}
+.grid{--ratio:3/2;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.grid[data-size=s]{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.grid[data-size=l]{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.card{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card:hover{border-color:var(--accent)}
+.main{display:flex;flex-direction:column;flex:1;width:100%;min-width:0;padding:0;border-radius:0;background:none;color:inherit;text-align:left;font-weight:400}
+.cover{position:relative;width:100%;aspect-ratio:var(--ratio);background:linear-gradient(135deg,var(--tile-a),var(--tile-b));overflow:hidden}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .ph{position:absolute;inset:0;display:grid;place-items:center;font:500 2.4rem var(--f-display);color:var(--accent);opacity:.55}
+.heart{position:absolute;top:10px;right:10px;width:40px;height:40px;padding:0;border-radius:50%;background:var(--scrim);color:var(--fg);display:grid;place-items:center;border:1px solid var(--line)}
+.heart svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.heart[aria-pressed=true]{color:var(--heart)}
+.heart[aria-pressed=true] svg{fill:var(--heart)}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.title{font:500 1.05rem/1.35 var(--f-display);overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:.875rem;font-variant-numeric:tabular-nums;margin:0}
+.tag{align-self:flex-start;margin-top:6px;font-size:.75rem;letter-spacing:.04em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+.empty{grid-column:1/-1;color:var(--muted);padding:32px 0;text-align:center}
+.dact{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.pgrid[data-size=s]{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.pgrid[data-size=l]{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.tile{position:relative;min-width:0;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,var(--tile-a),var(--tile-b));border:1px solid var(--line)}
+.thumb{display:block;width:100%;aspect-ratio:1/1;padding:0;border-radius:0;background:none;position:relative}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ptools{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;padding:6px;background:var(--scrim)}
+.ptools button{flex:1;padding:4px 6px;font-size:.8rem;background:var(--surface);color:var(--fg);border:1px solid var(--line)}
+.ptools button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.ptools button.arm{color:var(--danger);border-color:var(--danger)}
+.lb{position:fixed;inset:0;z-index:50;background:var(--lb);color:var(--lb-fg);display:flex;flex-direction:column}
+.lbbar{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-left,0px)) 8px max(16px,env(safe-area-inset-right,0px));font-variant-numeric:tabular-nums}
+.lbbar button{background:transparent;color:var(--lb-fg);border:1px solid rgba(255,255,255,.35);padding:6px 14px}
+.track{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;display:grid;place-items:center;scroll-snap-align:center;scroll-snap-stop:always;padding:0 8px}
+.slide img{max-width:100%;max-height:100%;object-fit:contain}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;padding:0;font-size:1.6rem;line-height:1;background:rgba(0,0,0,.55);color:var(--lb-fg);border:1px solid rgba(255,255,255,.35)}
+.nav.prev{left:max(8px,env(safe-area-inset-left,0px))}
+.nav.next{right:max(8px,env(safe-area-inset-right,0px))}
+@media(max-width:760px){.tools,.afields,.efields{grid-template-columns:1fr 1fr}.tools label:first-child,.afields label:nth-child(-n+2),.efields label:first-child,.efields label:last-of-type{grid-column:1/-1}}
+@media(max-width:420px){.tools,.afields,.efields{grid-template-columns:1fr}.nav{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>อัลบั้มของฉัน</h1>
+      <p class="lede" id="lede">กดการ์ดเพื่อดูรูปในอัลบั้ม</p>
+    </div>
+    <button type="button" id="gear" class="ghost" aria-expanded="false" aria-controls="panel">ตั้งค่า<span id="adminbadge" class="badge" hidden>แอดมิน</span></button>
+  </header>
 
-    body {
-      font-family: 'Noto Sans Thai', system-ui, sans-serif;
-      background: radial-gradient(circle at top right, #1e293b 0%, var(--bg-1) 45%, #060913 100%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 24px 16px 60px;
-    }
-
-    .container {
-      max-width: 1040px;
-      margin: 0 auto;
-    }
-
-    .glass-card {
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    header h1 {
-      font-size: 1.4rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .sheet-link {
-      color: var(--accent);
-      text-decoration: none;
-      font-size: 0.88rem;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(56, 189, 248, 0.1);
-    }
-
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    input, select, textarea {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid var(--glass-border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-    }
-
-    .flex-1 { flex: 1; min-width: 220px; }
-
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s, background 0.2s;
-    }
-
-    button:active { transform: scale(0.97); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .btn-primary { background: var(--accent); color: #082f49; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-success { background: var(--success); color: #064e3b; }
-    .btn-secondary { background: rgba(255, 255, 255, 0.1); color: var(--text); }
-    .btn-danger { background: rgba(248, 113, 113, 0.2); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.35); }
-    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
-
-    .status {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 14px;
-    }
-
-    .link-card {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--glass-border);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transition: border-color 0.2s, transform 0.15s;
-    }
-
-    .link-card:hover {
-      border-color: rgba(56, 189, 248, 0.45);
-      transform: translateY(-2px);
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      width: fit-content;
-    }
-
-    .card-title {
-      font-weight: 600;
-      font-size: 1rem;
-      word-break: break-word;
-    }
-
-    .card-url {
-      font-size: 0.83rem;
-      color: var(--accent);
-      text-decoration: none;
-      word-break: break-all;
-    }
-
-    .card-url:hover { text-decoration: underline; }
-
-    .card-note {
-      font-size: 0.83rem;
-      color: var(--muted);
-    }
-
-    .card-meta {
-      font-size: 0.74rem;
-      color: #6b7280;
-      margin-top: auto;
-      padding-top: 6px;
-      border-top: 1px solid rgba(255,255,255,0.06);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #1e293b;
-      border: 1px solid var(--glass-border);
-      color: var(--text);
-      padding: 12px 18px;
-      border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-      opacity: 0;
-      transform: translateY(12px);
-      transition: all 0.25s;
-      pointer-events: none;
-      z-index: 100;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 36px 12px;
-      grid-column: 1 / -1;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>ระบบจัดการลิงก์ (Google Sheet + GitHub)</h1>
-        <p style="font-size: 0.85rem; color: var(--muted); margin-top: 4px;">
-          เชื่อมต่ออ่าน / เพิ่ม / แก้ไข / ลบข้อมูลตรงกับ Google Sheet
-        </p>
-      </div>
-      <a class="sheet-link" target="_blank" rel="noopener"
-         href="https://docs.google.com/spreadsheets/d/1I6KlzIHEhtUeA_GS3YrvTbeKnGhgwHLT-rA1vOh9jjg/edit">
-        เปิดไฟล์ Google Sheet ↗
-      </a>
-    </header>
-
-    <!-- ตั้งค่าตัวเชื่อมต่อ API -->
-    <section class="glass-card">
+  <section id="panel" class="panel" hidden>
+    <fieldset>
+      <legend>การแสดงผล</legend>
       <div class="row">
-        <input id="apiUrlInput" class="flex-1" type="url"
-               placeholder="วาง Apps Script Web App URL (ลงท้ายด้วย /exec)" />
-        <button class="btn-primary" onclick="saveApiAndLoad()">เชื่อมต่อ & โหลดข้อมูล</button>
+        <label for="size">ขนาดการ์ดและรูป
+          <select id="size"><option value="s">เล็ก</option><option value="m">กลาง</option><option value="l">ใหญ่</option></select></label>
+        <label for="ratio">รูปปกอัลบั้ม
+          <select id="ratio"><option value="3/2">ภาพนอน 3:2</option><option value="1/1">จัตุรัส 1:1</option><option value="4/5">ภาพตั้ง 4:5</option></select></label>
+        <label class="chk" for="showdates"><input type="checkbox" id="showdates">แสดงวันที่</label>
+        <label class="chk" for="showcounts"><input type="checkbox" id="showcounts">แสดงจำนวนรูป</label>
       </div>
-      <div id="connStatus" class="status">ยังไม่ได้เชื่อมต่อ — กรุณาวาง URL จากการ Deploy Apps Script</div>
-    </section>
+    </fieldset>
+    <fieldset>
+      <legend>แอดมิน</legend>
+      <form id="login" class="row">
+        <label for="code">รหัสแอดมิน<input id="code" type="password" inputmode="numeric" autocomplete="off" required></label>
+        <button type="submit">เข้าสู่โหมดแอดมิน</button>
+        <span id="loginmsg" class="err" role="alert"></span>
+      </form>
+      <div id="admintools" hidden>
+        <form id="addMember" class="row">
+          <label for="mname">เพิ่มสมาชิก<input id="mname" required maxlength="40" placeholder="ชื่อสมาชิก"></label>
+          <button type="submit">เพิ่มสมาชิก</button>
+        </form>
+        <ul class="chips" id="members"></ul>
+        <p class="sub">เพิ่มอัลบั้มใหม่ แล้วเข้าไปอัปโหลดรูปในอัลบั้ม</p>
+        <form id="add" class="afields">
+          <label for="n">ชื่ออัลบั้ม<input id="n" required maxlength="80" placeholder="เช่น ทริปเชียงใหม่"></label>
+          <label for="u">ลิงก์ Google Photos (ไม่บังคับ)<input id="u" type="url" placeholder="https://photos.app.goo.gl/..."></label>
+          <label for="d">วันที่<input id="d" type="date" required></label>
+          <button type="submit">เพิ่มอัลบั้ม</button>
+        </form>
+        <div class="row"><button type="button" id="logout" class="ghost">ออกจากโหมดแอดมิน</button></div>
+      </div>
+    </fieldset>
+  </section>
 
-    <!-- ฟอร์มเพิ่ม / แก้ไข -->
-    <section class="glass-card">
-      <h2 id="formTitle" style="font-size: 1.05rem; margin-bottom: 12px;">เพิ่มลิงก์ใหม่</h2>
-      <div class="row" style="margin-bottom: 10px;">
-        <input id="titleInput" class="flex-1" type="text" placeholder="ชื่อลิงก์ / หัวข้อ" />
-        <input id="categoryInput" style="width: 180px;" type="text" placeholder="หมวดหมู่ (เช่น ทั่วไป)" />
-      </div>
-      <div class="row" style="margin-bottom: 10px;">
-        <input id="urlInput" class="flex-1" type="url" placeholder="https://..." />
-      </div>
-      <div class="row" style="margin-bottom: 12px;">
-        <input id="noteInput" class="flex-1" type="text" placeholder="หมายเหตุเพิ่มเติม (ถ้ามี)" />
-      </div>
-      <div class="row">
-        <button id="submitBtn" class="btn-success" onclick="submitForm()">บันทึกลิงก์</button>
-        <button id="cancelEditBtn" class="btn-secondary" style="display:none;" onclick="resetForm()">ยกเลิกการแก้ไข</button>
-      </div>
-    </section>
-
-    <!-- แสดงรายการลิงก์ -->
-    <section class="glass-card">
-      <div class="row" style="justify-content: space-between; align-items: center; margin-bottom: 14px;">
-        <h2 style="font-size: 1.05rem;">รายการลิงก์จาก Sheet (<span id="countText">0</span>)</h2>
-        <div class="row">
-          <input id="searchInput" type="search" placeholder="ค้นหาชื่อ, ลิงก์, หมวดหมู่..." oninput="renderList()" />
-          <button class="btn-secondary" onclick="loadData()">รีเฟรช</button>
-        </div>
-      </div>
-      <div id="linkGrid" class="grid">
-        <div class="empty">ยังไม่มีข้อมูลที่โหลดมา</div>
-      </div>
-    </section>
+  <div id="home">
+    <div class="tools">
+      <label for="q">ค้นหา<input id="q" type="search" placeholder="ชื่ออัลบั้ม"></label>
+      <label for="sort">เรียงตาม
+        <select id="sort">
+          <option value="new">วันที่ ใหม่ไปเก่า</option>
+          <option value="old">วันที่ เก่าไปใหม่</option>
+          <option value="az">ตัวอักษร ก-ฮ / A-Z</option>
+          <option value="za">ตัวอักษร ฮ-ก / Z-A</option>
+        </select></label>
+      <label for="from">ตั้งแต่วันที่<input id="from" type="date"></label>
+      <label for="to">ถึงวันที่<input id="to" type="date"></label>
+      <button type="button" id="fav" class="ghost fav" aria-pressed="false">เฉพาะที่ถูกใจ</button>
+    </div>
+    <p class="note" id="status" role="status">กำลังโหลดอัลบั้ม…</p>
+    <div class="grid" id="grid"></div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <section id="detail" hidden>
+    <button type="button" id="back" class="ghost">← อัลบั้มทั้งหมด</button>
+    <h2 id="dtitle"></h2>
+    <p class="meta" id="dmeta"></p>
+    <div class="dact">
+      <a id="dlink" target="_blank" rel="noopener" hidden>เปิดต้นฉบับใน Google Photos ↗</a>
+      <span id="adminacts" class="dact" hidden style="margin:0">
+        <button type="button" id="addphotos">เพิ่มรูป</button>
+        <button type="button" id="editbtn" class="ghost">แก้ไขอัลบั้ม</button>
+      </span>
+      <input type="file" id="files" accept="image/*" multiple hidden>
+    </div>
+    <form id="editform" class="efields" hidden>
+      <label for="et">ชื่ออัลบั้ม<input id="et" required maxlength="80"></label>
+      <label for="es">วันที่เริ่ม<input id="es" type="date" required></label>
+      <label for="ee">วันที่สิ้นสุด<input id="ee" type="date"></label>
+      <label for="eu">ลิงก์ Google Photos<input id="eu" type="url" placeholder="https://photos.app.goo.gl/..."></label>
+      <div class="btns">
+        <button type="submit">บันทึก</button>
+        <button type="button" id="ecancel" class="ghost">ยกเลิก</button>
+        <button type="button" id="edel" class="danger">ลบอัลบั้ม</button>
+      </div>
+    </form>
+    <p class="note" id="dhint"></p>
+    <p class="note" id="dstatus" role="status"></p>
+    <div class="pgrid" id="pgrid"></div>
+  </section>
+</div>
 
-  <script>
-    // สามารถใส่ Web App URL ตายตัวตรงนี้ได้ หากต้องการให้เปิดเว็บมาแล้วเชื่อมอัตโนมัติทันที
-    const DEFAULT_API_URL = '';
+<div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="ดูรูป" hidden>
+  <div class="lbbar"><span id="lbcount"></span><button type="button" id="lbclose">ปิด</button></div>
+  <div class="track" id="lbtrack"></div>
+  <button type="button" class="nav prev" id="lbprev" aria-label="รูปก่อนหน้า">‹</button>
+  <button type="button" class="nav next" id="lbnext" aria-label="รูปถัดไป">›</button>
+</div>
 
-    let allItems = [];
-    let editingRowIndex = null;
+<script>
+const $=id=>document.getElementById(id);
+const LS={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const SS={
+  get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+};
+/* >>> วาง Web App URL ของ Apps Script (ขึ้นต้น https://script.google.com/macros/s/.../exec) <<< */
+const API_URL="วาง_WEB_APP_URL_ที่นี่";
+let adminCode=SS.get("code")||"";
+const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+const prefs=Object.assign({size:"m",ratio:"3/2",dates:true,counts:true},LS.get("prefs",{}));
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+let hearts=new Set(LS.get("hearts",[]));
+let albums=[],members=[],photos=[];
+let loaded=false,admin=!!adminCode,cache={};
+let view=null,editing=false,armedP=null,armedA=false,uploading=false;
+const FALLBACK=[{id:"a1",title:"69ภาพอื่นๆ",start:"2026-09-08",end:"2026-12-06",count:69,url:"https://photos.app.goo.gl/tTr6noEo2hKoAxhg8"}];
 
-    const apiUrlInput = document.getElementById('apiUrlInput');
-    const connStatus = document.getElementById('connStatus');
-    const linkGrid = document.getElementById('linkGrid');
-    const countText = document.getElementById('countText');
+function say(m){$("status").textContent=m||""}
+function dsay(m){$("dstatus").textContent=m||""}
+function fmt(d){const t=new Date(d+"T00:00:00");return isNaN(t)?"":t.toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric"})}
+function uid(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)}
+function isHttps(u){return typeof u==="string"&&u.startsWith("https://")}
+function blobUrl(id){return "/_blob/"+id}
+async function run(fn,out){
+  out=out||say;
+  try{await fn();return true}catch(e){out(e&&e.message==="unauthorized"?"รหัสแอดมินไม่ถูกต้อง":"บันทึกไม่ได้ ลองใหม่อีกครั้ง");return false}
+}
+function photosOf(id){return cache[id]||[]}
+function coverOf(a,list){const c=a.cover||(list[0]&&list[0].src);return c?c+"=w800":""}
 
-    window.addEventListener('DOMContentLoaded', () => {
-      const saved = localStorage.getItem('gs_link_api_url') || DEFAULT_API_URL;
-      if (saved) {
-        apiUrlInput.value = saved;
-        loadData();
-      }
-    });
+/* ---------- data layer: Google Apps Script <-> Google Sheet (แท็บ DATA) ---------- */
+async function api(action,p){
+  const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action,code:adminCode},p||{}))});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||"error");return j;
+}
+async function reload(){const j=await api("list");albums=j.albums;members=j.members;loaded=true;clearTimeout(loadTimer);render();renderMembers()}
+async function addAlbum(a){return run(async()=>{await api("addAlbum",{album:a});await reload()})}
+async function addMember(name){return run(async()=>{await api("addMember",{name});await reload()})}
+async function removeMember(id){return run(async()=>{await api("removeMember",{id});await reload()})}
+async function loadPhotos(id){
+  dsay("กำลังดึงรูปจาก Google Photos…");
+  try{const j=await api("photos",{id});cache[id]=j.photos.map((u,i)=>({id:id+"_"+i,src:u}));dsay(j.photos.length?"":"ไม่พบรูปในลิงก์นี้ (ต้องตั้งอัลบั้มเป็นแชร์ด้วยลิงก์)")}
+  catch(e){dsay("ดึงรูปจากลิงก์ Google Photos ไม่ได้")}
+  renderDetail();
+}
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2800);
+/* ---------- home ---------- */
+function visible(){
+  const q=$("q").value.trim().toLowerCase(),from=$("from").value,to=$("to").value;
+  const fav=$("fav").getAttribute("aria-pressed")==="true";
+  const list=albums.filter(a=>
+    (!q||String(a.title||"").toLowerCase().includes(q))&&
+    (!from||(a.start||"")>=from)&&(!to||(a.start||"")<=to)&&
+    (!fav||hearts.has(a.id)));
+  const th=new Intl.Collator("th");
+  const s=$("sort").value;
+  list.sort(s==="new"?(a,b)=>(b.start||"").localeCompare(a.start||"")
+    :s==="old"?(a,b)=>(a.start||"9999").localeCompare(b.start||"9999")
+    :s==="az"?(a,b)=>th.compare(a.title||"",b.title||"")
+    :(a,b)=>th.compare(b.title||"",a.title||""));
+  return list;
+}
+function card(a){
+  const pl=photosOf(a.id);
+  const el=document.createElement("article");el.className="card";
+  const main=document.createElement("button");main.type="button";main.className="main";
+  main.addEventListener("click",()=>openAlbum(a.id));
+  const cover=document.createElement("div");cover.className="cover";
+  const ph=document.createElement("div");ph.className="ph";ph.textContent=[...(a.title||"")][0]||"";
+  cover.appendChild(ph);
+  const src=coverOf(a,pl);
+  if(src){const i=new Image();i.alt="";i.loading="lazy";i.onerror=()=>i.remove();i.src=src;cover.appendChild(i)}
+  const b=document.createElement("div");b.className="body";
+  const t=document.createElement("div");t.className="title";t.textContent=a.title||"";
+  b.appendChild(t);
+  const bits=[];
+  if(prefs.dates&&a.start)bits.push(fmt(a.start)+(a.end?" – "+fmt(a.end):""));
+  const n=pl.length||a.count||0;
+  if(prefs.counts&&n)bits.push(n+" รูป");
+  if(bits.length){const m=document.createElement("div");m.className="meta";m.textContent=bits.join(" · ");b.appendChild(m)}
+  if(a.sample){const g=document.createElement("span");g.className="tag";g.textContent="ตัวอย่าง";b.appendChild(g)}
+  main.append(cover,b);
+  const h=document.createElement("button");
+  h.type="button";h.className="heart";h.innerHTML=HEART;
+  h.setAttribute("aria-label","ถูกใจอัลบั้ม "+(a.title||""));
+  h.setAttribute("aria-pressed",hearts.has(a.id)?"true":"false");
+  h.addEventListener("click",()=>{
+    hearts.has(a.id)?hearts.delete(a.id):hearts.add(a.id);
+    LS.set("hearts",[...hearts]);
+    if($("fav").getAttribute("aria-pressed")==="true")render();
+    else h.setAttribute("aria-pressed",hearts.has(a.id)?"true":"false");
+  });
+  el.append(main,h);
+  return el;
+}
+function renderHome(){
+  const g=$("grid");
+  g.dataset.size=prefs.size;g.style.setProperty("--ratio",prefs.ratio);
+  if(!loaded){g.replaceChildren();return}
+  const list=visible();
+  if(!list.length){
+    const p=document.createElement("p");p.className="empty";
+    p.textContent=albums.length?"ไม่พบอัลบั้มที่ตรงกับตัวกรอง":(admin?"ยังไม่มีอัลบั้ม เพิ่มได้ในตั้งค่า":"ยังไม่มีอัลบั้ม");
+    g.replaceChildren(p);
+  }else g.replaceChildren(...list.map(card));
+  say(list.length===albums.length?albums.length+" อัลบั้ม":"แสดง "+list.length+" จาก "+albums.length+" อัลบั้ม");
+}
+function render(){renderHome();if(view)renderDetail()}
+function renderMembers(){
+  const items=[...members].sort((a,b)=>(a.addedAt||0)-(b.addedAt||0)).map(m=>{
+    const li=document.createElement("li");
+    const s=document.createElement("span");s.textContent=m.name;
+    const x=document.createElement("button");x.type="button";x.textContent="×";
+    x.setAttribute("aria-label","ลบสมาชิก "+m.name);
+    x.addEventListener("click",()=>removeMember(m.id));
+    li.append(s,x);return li;
+  });
+  $("members").replaceChildren(...items);
+  $("lede").textContent="กดการ์ดเพื่อดูรูปในอัลบั้ม"+(members.length?" · สมาชิก "+members.length+" คน":"");
+}
+
+/* ---------- album detail ---------- */
+function openAlbum(id){
+  view=id;editing=false;armedP=null;armedA=false;dsay("");
+  $("home").hidden=true;$("detail").hidden=false;
+  fillEdit();renderDetail();window.scrollTo(0,0);
+  if(!cache[id]&&API_URL.startsWith("https://"))loadPhotos(id);
+}
+function closeAlbum(){
+  view=null;editing=false;$("detail").hidden=true;$("home").hidden=false;render();
+}
+function fillEdit(){
+  const a=albums.find(x=>x.id===view);if(!a)return;
+  $("et").value=a.title||"";$("es").value=a.start||"";$("ee").value=a.end||"";$("eu").value=a.url||"";
+  armedA=false;$("edel").textContent="ลบอัลบั้ม";
+}
+function renderDetail(){
+  const a=albums.find(x=>x.id===view);
+  if(!a){if(loaded)closeAlbum();return}
+  const list=photosOf(a.id);
+  const w=admin;
+  $("dtitle").textContent=a.title||"";
+  const bits=[];
+  if(a.start)bits.push(fmt(a.start)+(a.end?" – "+fmt(a.end):""));
+  const n=list.length||a.count||0;
+  if(n)bits.push(n+" รูป");
+  $("dmeta").textContent=bits.join(" · ");
+  const ok=isHttps(a.url);$("dlink").hidden=!ok;if(ok)$("dlink").href=a.url;
+  $("adminacts").hidden=!w;
+  $("addphotos").hidden=true;
+  $("editform").hidden=!(w&&editing);
+  $("editbtn").textContent=editing?"ปิดการแก้ไข":"แก้ไขอัลบั้ม";
+  $("dhint").textContent=a.url?"":"อัลบั้มนี้ยังไม่มีลิงก์ Google Photos กดแก้ไขอัลบั้มเพื่อใส่ลิงก์";
+  const g=$("pgrid");g.dataset.size=prefs.size;
+  if(!list.length){
+    const p=document.createElement("p");p.className="empty";
+    p.textContent="ยังไม่มีรูปในอัลบั้มนี้";
+    g.replaceChildren(p);return;
+  }
+  g.replaceChildren(...list.map((p,i)=>{
+    const t=document.createElement("div");t.className="tile";
+    const b=document.createElement("button");b.type="button";b.className="thumb";
+    b.setAttribute("aria-label","เปิดรูปที่ "+(i+1));
+    const im=new Image();im.alt="";im.loading="lazy";im.decoding="async";im.src=p.src+"=w500";
+    im.onerror=()=>im.remove();
+    b.appendChild(im);
+    b.addEventListener("click",()=>openLb(list,i,b));
+    t.appendChild(b);
+    if(w){
+      const tools=document.createElement("div");tools.className="ptools";
+      const c=document.createElement("button");c.type="button";
+      const isCover=a.cover?a.cover===p.src:i===0;
+      c.textContent=isCover?"ปกอัลบั้ม":"ตั้งเป็นปก";c.className=isCover?"on":"";c.disabled=isCover;
+      c.addEventListener("click",()=>run(async()=>{await api("update",{id:a.id,fields:{cover:p.src}});await reload()},dsay));
+      tools.append(c);t.appendChild(tools);
     }
+    return t;
+  }));
+}
+async function deleteAlbum(a){if(await run(async()=>{await api("deleteAlbum",{id:a.id});await reload()},dsay))closeAlbum()}
 
-    function getApiUrl() {
-      return apiUrlInput.value.trim();
-    }
+/* ---------- lightbox: a horizontal scroll-snap scroller ---------- */
+let lbN=0,lbOpener=null;
+function lbIndex(){const t=$("lbtrack");return t.clientWidth?Math.round(t.scrollLeft/t.clientWidth):0}
+function lbUpdate(){
+  const i=Math.min(Math.max(lbIndex(),0),lbN-1);
+  $("lbcount").textContent=(i+1)+" / "+lbN;
+  $("lbprev").disabled=i<=0;$("lbnext").disabled=i>=lbN-1;
+}
+function lbGo(d){
+  const t=$("lbtrack");
+  const i=Math.min(Math.max(lbIndex()+d,0),lbN-1);
+  t.children[i].scrollIntoView({behavior:reduce?"auto":"smooth",inline:"center",block:"nearest"});
+}
+function openLb(list,i,opener){
+  lbN=list.length;lbOpener=opener;
+  const t=$("lbtrack");
+  t.replaceChildren(...list.map(p=>{
+    const s=document.createElement("div");s.className="slide";
+    const im=new Image();im.alt="";im.loading="lazy";im.decoding="async";im.src=p.src+"=w1920";
+    s.appendChild(im);return s;
+  }));
+  $("lb").hidden=false;document.body.style.overflow="hidden";
+  t.children[i].scrollIntoView({behavior:"instant",inline:"center",block:"nearest"});
+  lbUpdate();$("lbclose").focus();
+}
+function closeLb(){
+  $("lb").hidden=true;document.body.style.overflow="";
+  $("lbtrack").replaceChildren();
+  if(lbOpener&&document.contains(lbOpener))lbOpener.focus();
+}
+$("lbclose").addEventListener("click",closeLb);
+$("lbprev").addEventListener("click",()=>lbGo(-1));
+$("lbnext").addEventListener("click",()=>lbGo(1));
+$("lbtrack").addEventListener("scroll",()=>requestAnimationFrame(lbUpdate),{passive:true});
+document.addEventListener("keydown",e=>{
+  if($("lb").hidden)return;
+  if(e.key==="Escape")closeLb();
+  else if(e.key==="ArrowLeft")lbGo(-1);
+  else if(e.key==="ArrowRight")lbGo(1);
+});
 
-    function saveApiAndLoad() {
-      const url = getApiUrl();
-      if (!url) {
-        showToast('กรุณาวาง Apps Script Web App URL');
-        return;
-      }
-      localStorage.setItem('gs_link_api_url', url);
-      loadData();
-    }
+/* ---------- controls ---------- */
+function applyAdmin(){
+  $("login").hidden=admin;$("admintools").hidden=!admin;$("adminbadge").hidden=!admin;$("loginmsg").textContent="";
+}
+function applyPrefs(){
+  $("size").value=prefs.size;$("ratio").value=prefs.ratio;
+  $("showdates").checked=prefs.dates;$("showcounts").checked=prefs.counts;
+}
+$("gear").addEventListener("click",()=>{
+  const open=$("panel").hidden;$("panel").hidden=!open;$("gear").setAttribute("aria-expanded",String(open));
+});
+[["size","size"],["ratio","ratio"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{prefs[k]=e.target.value;LS.set("prefs",prefs);render()}));
+[["showdates","dates"],["showcounts","counts"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{prefs[k]=e.target.checked;LS.set("prefs",prefs);render()}));
+["q","sort","from","to"].forEach(id=>$(id).addEventListener("input",renderHome));
+$("fav").addEventListener("click",e=>{
+  const on=e.currentTarget.getAttribute("aria-pressed")!=="true";
+  e.currentTarget.setAttribute("aria-pressed",String(on));renderHome();
+});
+$("login").addEventListener("submit",async e=>{
+  e.preventDefault();adminCode=$("code").value.trim();
+  try{await api("auth");admin=true;SS.set("code",adminCode);$("code").value="";applyAdmin();render()}
+  catch(x){adminCode="";$("loginmsg").textContent="รหัสไม่ถูกต้อง หรือเชื่อมต่อไม่ได้"}
+});
+$("logout").addEventListener("click",()=>{admin=false;editing=false;armedP=null;adminCode="";SS.set("code",null);applyAdmin();render()});
+$("addMember").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const n=$("mname").value.trim();if(!n)return;
+  if(await addMember(n))e.target.reset();
+});
+$("add").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const a={title:$("n").value.trim(),start:$("d").value};
+  const u=$("u").value.trim();
+  if(u){if(!isHttps(u)){say("ลิงก์ต้องขึ้นต้นด้วย https://");return}a.url=u}
+  if(await addAlbum(a)){e.target.reset();$("d").value=new Date().toISOString().slice(0,10);say("เพิ่มอัลบั้มแล้ว กดการ์ดเพื่อเข้าไปอัปโหลดรูป")}
+});
+$("back").addEventListener("click",closeAlbum);
+$("editbtn").addEventListener("click",()=>{editing=!editing;if(editing)fillEdit();renderDetail()});
+$("ecancel").addEventListener("click",()=>{editing=false;renderDetail()});
+$("editform").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const a=albums.find(x=>x.id===view);if(!a)return;
+  const u=$("eu").value.trim();
+  if(u&&!isHttps(u)){dsay("ลิงก์ต้องขึ้นต้นด้วย https://");return}
+  const ok=await run(async()=>{await api("update",{id:a.id,fields:{title:$("et").value.trim(),start:$("es").value,end:$("ee").value||"",url:u,cover:u!==(a.url||"")?"":(a.cover||"")}});await reload();delete cache[a.id];loadPhotos(a.id)},dsay);
+  if(ok){editing=false;dsay("บันทึกแล้ว");renderDetail()}
+});
+$("edel").addEventListener("click",()=>{
+  const a=albums.find(x=>x.id===view);if(!a)return;
+  if(!armedA){armedA=true;$("edel").textContent="กดอีกครั้งเพื่อลบอัลบั้มและรูปทั้งหมด";return}
+  armedA=false;deleteAlbum(a);
+});
+/* ---------- start ---------- */
+applyPrefs();applyAdmin();
+$("d").value=new Date().toISOString().slice(0,10);
+const loadTimer=setTimeout(()=>{if(!loaded)say("ยังโหลดอัลบั้มไม่ได้ ลองรีเฟรชอีกครั้ง")},10000);
+function useLocal(){albums=FALLBACK.slice();loaded=true;clearTimeout(loadTimer);render();say("ยังไม่ได้ตั้งค่า API_URL จึงแสดงข้อมูลตัวอย่าง")}
+if(!API_URL.startsWith("https://"))useLocal();
+else reload().catch(()=>say("เชื่อมต่อ Google Sheet ไม่ได้ ตรวจสอบ API_URL และการ Deploy ของ Apps Script"));
+</script>
 
-    async function loadData() {
-      const url = getApiUrl();
-      if (!url) return;
-
-      connStatus.textContent = 'กำลังดึงข้อมูลจาก Google Sheet...';
-      try {
-        const res = await fetch(url);
-        const json = await res.json();
-        if (json.status !== 'success') {
-          throw new Error(json.message || 'โหลดข้อมูลไม่สำเร็จ');
-        }
-        allItems = json.data || [];
-        connStatus.textContent = `เชื่อมต่อสำเร็จ • ดึงข้อมูลล่าสุด ${new Date().toLocaleTimeString('th-TH')}`;
-        renderList();
-      } catch (err) {
-        connStatus.textContent = 'เชื่อมต่อไม่สำเร็จ: ' + err.message;
-        showToast('เกิดข้อผิดพลาดในการโหลดข้อมูล');
-      }
-    }
-
-    function renderList() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const filtered = allItems.filter(item => {
-        const text = `${item.title || ''} ${item.url || ''} ${item.category || ''} ${item.note || ''}`.toLowerCase();
-        return text.includes(q);
-      });
-
-      countText.textContent = filtered.length;
-
-      if (filtered.length === 0) {
-        linkGrid.innerHTML = '<div class="empty">ไม่พบรายการลิงก์</div>';
-        return;
-      }
-
-      linkGrid.innerHTML = filtered.map(item => {
-        const safeUrl = (item.url || '').startsWith('http') ? item.url : `https://${item.url || ''}`;
-        return `
-          <article class="link-card">
-            <span class="badge">${escapeHtml(item.category || 'ทั่วไป')}</span>
-            <div class="card-title">${escapeHtml(item.title || '(ไม่มีชื่อ)')}</div>
-            <a class="card-url" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">
-              ${escapeHtml(item.url || '')} ↗
-            </a>
-            ${item.note ? `<div class="card-note">${escapeHtml(item.note)}</div>` : ''}
-            <div class="card-meta">
-              <span>${escapeHtml(item.updatedAt || '')}</span>
-              <div style="display:flex; gap:6px;">
-                <button class="btn-secondary btn-sm" onclick="startEdit(${item._rowIndex})">แก้ไข</button>
-                <button class="btn-danger btn-sm" onclick="deleteItem(${item._rowIndex})">ลบ</button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    async function submitForm() {
-      const apiUrl = getApiUrl();
-      if (!apiUrl) {
-        showToast('กรุณาเชื่อมต่อ Apps Script URL ก่อน');
-        return;
-      }
-
-      const title = document.getElementById('titleInput').value.trim();
-      const url = document.getElementById('urlInput').value.trim();
-      const category = document.getElementById('categoryInput').value.trim() || 'ทั่วไป';
-      const note = document.getElementById('noteInput').value.trim();
-
-      if (!title || !url) {
-        showToast('กรุณากรอกชื่อลิงก์และ URL');
-        return;
-      }
-
-      const btn = document.getElementById('submitBtn');
-      btn.disabled = true;
-      btn.textContent = 'กำลังบันทึก...';
-
-      const payload = editingRowIndex
-        ? { action: 'update', _rowIndex: editingRowIndex, title, url, category, note }
-        : { action: 'add', title, url, category, note };
-
-      try {
-        // ใช้ text/plain เพื่อหลีกเลี่ยง CORS preflight บน Google Apps Script
-        const res = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const json = await res.json();
-        if (json.status !== 'success') throw new Error(json.message);
-
-        showToast(json.message || 'บันทึกสำเร็จ');
-        resetForm();
-        await loadData();
-      } catch (err) {
-        showToast('บันทึกไม่สำเร็จ: ' + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = editingRowIndex ? 'บันทึกการแก้ไข' : 'บันทึกลิงก์';
-      }
-    }
-
-    function startEdit(rowIndex) {
-      const item = allItems.find(i => i._rowIndex === rowIndex);
-      if (!item) return;
-
-      editingRowIndex = rowIndex;
-      document.getElementById('formTitle').textContent = `แก้ไขรายการ (แถวที่ ${rowIndex})`;
-      document.getElementById('titleInput').value = item.title || '';
-      document.getElementById('urlInput').value = item.url || '';
-      document.getElementById('categoryInput').value = item.category || '';
-      document.getElementById('noteInput').value = item.note || '';
-      document.getElementById('submitBtn').textContent = 'บันทึกการแก้ไข';
-      document.getElementById('cancelEditBtn').style.display = 'inline-block';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function resetForm() {
-      editingRowIndex = null;
-      document.getElementById('formTitle').textContent = 'เพิ่มลิงก์ใหม่';
-      document.getElementById('titleInput').value = '';
-      document.getElementById('urlInput').value = '';
-      document.getElementById('categoryInput').value = '';
-      document.getElementById('noteInput').value = '';
-      document.getElementById('submitBtn').textContent = 'บันทึกลิงก์';
-      document.getElementById('cancelEditBtn').style.display = 'none';
-    }
-
-    async function deleteItem(rowIndex) {
-      if (!confirm('ต้องการลบรายการนี้ออกจาก Google Sheet หรือไม่?')) return;
-
-      const apiUrl = getApiUrl();
-      try {
-        const res = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'delete', _rowIndex: rowIndex })
-        });
-        const json = await res.json();
-        if (json.status !== 'success') throw new Error(json.message);
-
-        showToast('ลบข้อมูลเรียบร้อย');
-        await loadData();
-      } catch (err) {
-        showToast('ลบไม่สำเร็จ: ' + err.message);
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[s]));
-    }
-  </script>
-</body>
-</html>
+</body></html>
