@@ -235,7 +235,7 @@ async function run(fn,out){
   try{await fn();return true}catch(e){out(e&&e.message==="unauthorized"?"รหัสแอดมินไม่ถูกต้อง":"บันทึกไม่ได้ ลองใหม่อีกครั้ง");return false}
 }
 function photosOf(id){return cache[id]||[]}
-function coverOf(a,list){const c=a.cover||(list[0]&&list[0].src);return c?c+"=w800":""}
+function coverOf(a,list){const c=a.cover||(list[0]&&list[0].src);return isHttps(c)?c.split("=")[0]+"=w800":""}
 
 /* ---------- data layer: Google Apps Script <-> Google Sheet (แท็บ DATA) ---------- */
 async function api(action,p){
