@@ -81,7 +81,24 @@ legend{font:500 1rem var(--f-display);padding:0 8px 0 0}
 #gear{background:transparent;border:0;color:var(--muted);padding:6px;opacity:.55;position:relative;line-height:0}#gear:hover{opacity:1}
 #gear .badge{position:absolute;top:3px;right:3px;width:7px;height:7px;padding:0;margin:0;font-size:0}
 .heart.sm{top:6px;right:6px;width:32px;height:32px}.heart.sm svg{width:16px;height:16px}
-.brand{display:flex;align-items:center;gap:12px;font-size:clamp(1.35rem,5vw,2rem)!important}.brand img{width:56px;height:56px;border-radius:50%;flex:none}
+.brand{display:flex;align-items:center;gap:8px;font-size:clamp(1rem,4vw,1.25rem)!important;margin:0!important}.brand img{width:34px;height:34px;border-radius:50%;flex:none}
+.top{margin-bottom:.8rem!important}.lede{font-size:.8rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;align-self:flex-end}
+.tools .seg button{background:transparent;color:var(--muted);border:0;border-radius:0;padding:5px 8px;line-height:0}
+.tools .seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 5px;font-size:.7rem;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#grid[data-layout="2"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#grid[data-layout="2"] .title{font-size:.9rem}#grid[data-layout="2"] .body{padding:9px 11px 11px}
+#grid[data-layout="2"] .heart{top:6px;right:6px;width:32px;height:32px}#grid[data-layout="2"] .heart svg{width:16px;height:16px}
+#grid[data-layout="3"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#grid[data-layout="3"] .title{font-size:.74rem;line-height:1.3}#grid[data-layout="3"] .meta{font-size:.66rem}#grid[data-layout="3"] .body{padding:6px 7px 8px;gap:1px}
+#grid[data-layout="3"] .tag{display:none}#grid[data-layout="3"] .ph{font-size:1.4rem}
+#grid[data-layout="3"] .heart{top:4px;right:4px;width:24px;height:24px}#grid[data-layout="3"] .heart svg{width:12px;height:12px}
+#grid[data-layout="list"]{grid-template-columns:1fr;gap:8px}
+#grid[data-layout="list"] .main{flex-direction:row;align-items:center}
+#grid[data-layout="list"] .cover{width:84px;flex:none;aspect-ratio:1/1}#grid[data-layout="list"] .ph{font-size:1.4rem}
+#grid[data-layout="list"] .body{padding:8px 52px 8px 12px;flex:1}#grid[data-layout="list"] .title{font-size:.95rem}
+#grid[data-layout="list"] .heart{top:50%;transform:translateY(-50%);right:10px;width:32px;height:32px}#grid[data-layout="list"] .heart svg{width:16px;height:16px}
 .lbr{display:flex;gap:8px}.lbh{display:inline-grid;place-items:center;padding:6px 10px!important}
 .lbh svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .lbh[aria-pressed=true]{color:var(--heart)!important}.lbh[aria-pressed=true] svg{fill:var(--heart)}
@@ -174,9 +191,16 @@ legend{font:500 1rem var(--f-display);padding:0 8px 0 0}
           <option value="za">ตัวอักษร ฮ-ก / Z-A</option>
         </select></label>
       <button type="button" id="fav" class="ghost fav ib" aria-pressed="false" aria-label="เฉพาะที่ถูกใจ"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span id="favn">0</span></button>
+      <button type="button" id="pfavall" class="ghost fav ib" aria-pressed="false" aria-label="รูปที่ถูกใจ"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><span id="pfavalln">0</span></button>
+      <div class="seg" role="group" aria-label="รูปแบบการแสดงอัลบั้ม">
+        <button type="button" data-l="2" aria-label="2 อัลบั้มต่อแถว" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button>
+        <button type="button" data-l="3" aria-label="3 อัลบั้มต่อแถว" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="4" width="5" height="7" rx="1"/><rect x="9.5" y="4" width="5" height="7" rx="1"/><rect x="16.5" y="4" width="5" height="7" rx="1"/><rect x="2.5" y="13" width="5" height="7" rx="1"/><rect x="9.5" y="13" width="5" height="7" rx="1"/><rect x="16.5" y="13" width="5" height="7" rx="1"/></svg></button>
+        <button type="button" data-l="list" aria-label="รายการ ภาพเล็กพร้อมชื่อ" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M11 5.5h10M11 12h10M11 18.5h10"/></svg></button>
+      </div>
     </div>
     <p class="note" id="status" role="status">กำลังโหลดอัลบั้ม…</p>
     <div class="grid" id="grid"></div>
+    <div class="pgrid" id="lgrid" hidden></div>
   </div>
 
   <section id="detail" hidden>
@@ -230,10 +254,11 @@ const SS={
 const API_URL="https://script.google.com/macros/s/AKfycbxU5VTLAHA6DpijV3Wo8qXwetiVMM97AvBvWoccIjLZ_INcet6nnueuf_lRTTYODJA5/exec";
 let adminCode=SS.get("code")||"";
 const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
-const prefs=Object.assign({size:"m",ratio:"3/2",dates:true,counts:true},LS.get("prefs",{}));
+const prefs=Object.assign({size:"m",ratio:"3/2",dates:true,counts:true,layout:"2"},LS.get("prefs",{}));
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 let hearts=new Set(LS.get("hearts",[]));
 let albums=[],members=[],photos=[];
+let phmap=LS.get("phmap",{}),likedMode=false;
 let pHearts=new Set(LS.get("phearts",[])),onlyPFav=false,lbPhotos=[];
 let saving=false;
 let loaded=false,admin=!!adminCode,cache={};
@@ -250,7 +275,7 @@ async function run(fn,out){
   out=out||say;
   try{await fn();return true}catch(e){out(e&&e.message==="unauthorized"?"รหัสแอดมินไม่ถูกต้อง":"บันทึกไม่ได้ ลองใหม่อีกครั้ง");return false}
 }
-function togglePH(k){pHearts.has(k)?pHearts.delete(k):pHearts.add(k);LS.set("phearts",[...pHearts])}
+function togglePH(k,aid){if(pHearts.has(k))pHearts.delete(k);else{pHearts.add(k);if(aid)phmap[k]=aid}LS.set("phearts",[...pHearts]);LS.set("phmap",phmap)}
 function pushNav(t){try{history.pushState({t},"")}catch(e){}}
 function photosOf(id){return cache[id]||[]}
 function coverOf(a,list){const c=a.cover||(list[0]&&list[0].src);return isHttps(c)?c.split("=")[0]+"=w800":""}
@@ -276,9 +301,9 @@ async function addAlbum(a){return run(async()=>{await api("addAlbum",{album:a});
 async function addMember(name){return run(async()=>{await api("addMember",{name});await reload()})}
 async function removeMember(id){return run(async()=>{await api("removeMember",{id});await reload()})}
 async function loadPhotos(id){
-  dsay("กำลังดึงรูปจาก Google Photos…");
+  dsay("กำลังดาวน์โหลดภาพ…");
   try{const j=await api("photos",{id});cache[id]=j.photos.map((u,i)=>({id:id+"_"+i,src:u}));dsay(j.photos.length?"":"ไม่พบรูปในลิงก์นี้ (ต้องตั้งอัลบั้มเป็นแชร์ด้วยลิงก์)")}
-  catch(e){dsay("ดึงรูปจากลิงก์ Google Photos ไม่ได้")}
+  catch(e){dsay("ดาวน์โหลดภาพไม่ได้ ลองใหม่อีกครั้ง")}
   renderDetail();
 }
 
@@ -330,10 +355,33 @@ function card(a){
   el.append(main,h);
   return el;
 }
-function favCount(){$("favn").textContent=albums.filter(a=>hearts.has(a.id)).length}
+function favCount(){$("pfavalln").textContent=pHearts.size;
+  $("favn").textContent=albums.filter(a=>hearts.has(a.id)).length}
+function renderLiked(){
+  const g=$("lgrid");g.dataset.size=prefs.size;
+  const list=[...pHearts].map((src,i)=>({id:"L"+i,src}));
+  say(list.length?list.length+" รูปที่ถูกใจ":"");
+  if(!list.length){const p=document.createElement("p");p.className="empty";p.textContent="ยังไม่มีรูปที่กดถูกใจ";g.replaceChildren(p);return}
+  g.replaceChildren(...list.map((p,i)=>{
+    const t=document.createElement("div");t.className="tile";
+    const b=document.createElement("button");b.type="button";b.className="thumb";b.setAttribute("aria-label","เปิดรูปที่ "+(i+1));
+    const im=new Image();im.alt="";im.loading="lazy";im.decoding="async";im.src=p.src+"=w500";im.onerror=()=>im.remove();b.appendChild(im);
+    b.addEventListener("click",()=>openLb(list,i,b));t.appendChild(b);
+    const al=albums.find(x=>x.id===phmap[p.src]);
+    if(al){const c=document.createElement("div");c.className="cap";c.textContent=al.title||"";t.appendChild(c)}
+    const hb=document.createElement("button");hb.type="button";hb.className="heart sm";hb.innerHTML=HEART;
+    hb.setAttribute("aria-label","เลิกถูกใจรูปที่ "+(i+1));hb.setAttribute("aria-pressed","true");
+    hb.addEventListener("click",()=>{togglePH(p.src);render()});
+    t.appendChild(hb);return t;
+  }));
+}
 function renderHome(){
   favCount();
+  $("grid").hidden=likedMode;$("lgrid").hidden=!likedMode;
+  $("pfavall").setAttribute("aria-pressed",String(likedMode));
+  if(likedMode){renderLiked();return}
   const g=$("grid");
+  g.dataset.layout=prefs.layout;
   g.dataset.size=prefs.size;g.style.setProperty("--ratio",prefs.ratio);
   if(!loaded){g.replaceChildren();return}
   const list=visible();
@@ -408,7 +456,7 @@ function renderDetail(){
     t.appendChild(b);
     const hb=document.createElement("button");hb.type="button";hb.className="heart sm";hb.innerHTML=HEART;
     hb.setAttribute("aria-label","ถูกใจรูปที่ "+(i+1));hb.setAttribute("aria-pressed",pHearts.has(p.src)?"true":"false");
-    hb.addEventListener("click",()=>{togglePH(p.src);renderDetail()});
+    hb.addEventListener("click",()=>{togglePH(p.src,a.id);renderDetail()});
     t.appendChild(hb);
     if(w){
       const tools=document.createElement("div");tools.className="ptools";
@@ -455,7 +503,7 @@ function closeLb(){
   if(lbOpener&&document.contains(lbOpener))lbOpener.focus();
 }
 $("lbclose").addEventListener("click",()=>history.back());
-$("lbheart").addEventListener("click",()=>{const p=lbPhotos[Math.min(Math.max(lbIndex(),0),lbN-1)];if(!p)return;togglePH(p.src);lbUpdate();renderDetail()});
+$("lbheart").addEventListener("click",()=>{const p=lbPhotos[Math.min(Math.max(lbIndex(),0),lbN-1)];if(!p)return;togglePH(p.src,phmap[p.src]||view);lbUpdate();render()});
 $("pfav").addEventListener("click",()=>{onlyPFav=!onlyPFav;renderDetail()});
 window.addEventListener("popstate",()=>{if(!$("lb").hidden)closeLb();else if(view)closeAlbum()});
 $("lbprev").addEventListener("click",()=>lbGo(-1));
@@ -472,7 +520,8 @@ document.addEventListener("keydown",e=>{
 function applyAdmin(){
   $("fsdisp").hidden=!admin;$("login").hidden=admin;$("admintools").hidden=!admin;$("adminbadge").hidden=!admin;$("loginmsg").textContent="";
 }
-function applyPrefs(){
+function applySeg(){document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===prefs.layout)))}
+function applyPrefs(){applySeg();
   $("size").value=prefs.size;$("ratio").value=prefs.ratio;
   $("showdates").checked=prefs.dates;$("showcounts").checked=prefs.counts;
 }
@@ -482,6 +531,8 @@ $("gear").addEventListener("click",()=>{
 [["size","size"],["ratio","ratio"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{prefs[k]=e.target.value;LS.set("prefs",prefs);render()}));
 [["showdates","dates"],["showcounts","counts"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{prefs[k]=e.target.checked;LS.set("prefs",prefs);render()}));
 ["q","sort"].forEach(id=>$(id).addEventListener("input",renderHome));
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{prefs.layout=b.dataset.l;LS.set("prefs",prefs);applySeg();renderHome()}));
+$("pfavall").addEventListener("click",()=>{likedMode=!likedMode;renderHome()});
 $("qbtn").addEventListener("click",()=>{
   const show=$("q").hidden;$("q").hidden=!show;$("qbtn").setAttribute("aria-expanded",String(show));
   if(show)$("q").focus();else{$("q").value="";renderHome()}
