@@ -120,6 +120,13 @@ legend{font:500 1rem var(--f-display);padding:0 8px 0 0}
 .dact{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 .pgrid[data-size=s]{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+#pgrid[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#pgrid[data-cols="3"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.dact .seg button{background:transparent;color:var(--muted);border:0;border-radius:0;padding:5px 8px;line-height:0}
+.dact .seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
+button[disabled]{opacity:.65;cursor:wait}
+@supports (background:color-mix(in srgb,red 50%,blue)){
+#add input,#editform input,#addMember input,#addMember select,#login input{background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}}
 .pgrid[data-size=l]{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 .tile{position:relative;min-width:0;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,var(--tile-a),var(--tile-b));border:1px solid var(--line)}
 .thumb{display:block;width:100%;aspect-ratio:1/1;padding:0;border-radius:0;background:none;position:relative}
@@ -167,14 +174,14 @@ legend{font:500 1rem var(--f-display);padding:0 8px 0 0}
     <fieldset>
       <legend>เข้าสู่ระบบ</legend>
       <form id="login" class="row">
-        <label for="code">รหัสผ่าน<input id="code" type="password" autocomplete="off" required></label>
+        <label for="code">รหัสผ่าน<input id="code" type="password" inputmode="numeric" autocomplete="off" required></label>
         <button type="submit">เข้าสู่ระบบ</button>
         <span id="loginmsg" class="err" role="alert"></span>
       </form>
       <div id="admintools" hidden>
         <form id="addMember" class="row">
           <label for="mname">เพิ่มผู้ใช้<input id="mname" required maxlength="40" placeholder="ชื่อ"></label>
-          <label for="mcode">รหัส<input id="mcode" required maxlength="30" autocomplete="off" placeholder="รหัสผ่านของผู้ใช้"></label>
+          <label for="mcode">รหัส<input id="mcode" inputmode="numeric" required maxlength="30" autocomplete="off" placeholder="รหัสผ่านของผู้ใช้"></label>
           <label for="mrole">สถานะ<select id="mrole"><option value="User">User</option><option value="Admin">Admin</option></select></label>
           <button type="submit">เพิ่มผู้ใช้</button>
         </form>
@@ -214,6 +221,8 @@ legend{font:500 1rem var(--f-display);padding:0 8px 0 0}
     <h2 id="dtitle"></h2>
     <p class="meta" id="dmeta"></p>
     <div class="dact">
+      <div class="seg" id="pseg" role="group" aria-label="จำนวนรูปต่อแถว"><button type="button" data-p="2" aria-label="2 รูปต่อแถว" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button><button type="button" data-p="3" aria-label="3 รูปต่อแถว" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="4" width="5" height="7" rx="1"/><rect x="9.5" y="4" width="5" height="7" rx="1"/><rect x="16.5" y="4" width="5" height="7" rx="1"/><rect x="2.5" y="13" width="5" height="7" rx="1"/><rect x="9.5" y="13" width="5" height="7" rx="1"/><rect x="16.5" y="13" width="5" height="7" rx="1"/></svg></button></div>
+      <button type="button" id="prefresh" class="ghost ib" hidden aria-label="อัปเดตรูปจาก Google Photos" style="font-size:.8rem;padding:5px 10px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>อัปเดตรูป</button>
       <button type="button" id="pfav" class="ghost fav ib" aria-pressed="false" aria-label="เฉพาะรูปที่ถูกใจ" style="font-size:.8rem;padding:5px 10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span id="pfavn">0</span></button>
       <span id="adminacts" class="dact" hidden style="margin:0">
         <button type="button" id="addphotos">เพิ่มรูป</button>
@@ -260,7 +269,7 @@ const SS={
 const API_URL="https://script.google.com/macros/s/AKfycbxU5VTLAHA6DpijV3Wo8qXwetiVMM97AvBvWoccIjLZ_INcet6nnueuf_lRTTYODJA5/exec";
 let adminCode=SS.get("code")||"";
 const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
-const prefs=Object.assign({size:"m",ratio:"3/2",dates:true,counts:true,layout:"2"},LS.get("prefs",{}));
+const prefs=Object.assign({size:"m",ratio:"3/2",dates:true,counts:true,layout:"2",playout:"2"},LS.get("prefs",{}));
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 let hearts=new Set(LS.get("hearts",[]));
 let albums=[],members=[],photos=[];
@@ -309,12 +318,13 @@ async function fillCovers(){
 }
 async function addAlbum(a){return run(async()=>{await api("addAlbum",{album:a});await reload()})}
 async function addMember(name,code,role){return run(async()=>{await api("addMember",{name,newCode:code,role});await reload()},msg=>{$("loginmsg").textContent=msg;say(msg)})}
-async function removeMember(id){return run(async()=>{await api("removeMember",{id});await reload()})}
-async function loadPhotos(id){
-  dsay("กำลังดาวน์โหลดภาพ…");
-  try{const j=await api("photos",{id});cache[id]=j.photos.map((u,i)=>({id:id+"_"+i,src:u}));dsay(j.photos.length?"":"ไม่พบรูปในลิงก์นี้ (ต้องตั้งอัลบั้มเป็นแชร์ด้วยลิงก์)")}
+async function removeMember(id,onFail){return run(async()=>{await api("removeMember",{id});await reload()},onFail)}
+async function loadPhotos(id,refresh){
+  dsay("กำลังดาวน์โหลดภาพ…");$("prefresh").disabled=true;
+  try{const j=await api("photos",{id,refresh:!!refresh});cache[id]=j.photos.map((u,i)=>({id:id+"_"+i,src:u}));dsay(j.photos.length?"":"ไม่พบรูปในลิงก์นี้ (ต้องตั้งอัลบั้มเป็นแชร์ด้วยลิงก์)")}
   catch(e){dsay("ดาวน์โหลดภาพไม่ได้ ลองใหม่อีกครั้ง")}
-  renderDetail();
+  $("prefresh").disabled=false;renderDetail();
+  if(refresh)reload().catch(()=>{});
 }
 
 /* ---------- home ---------- */
@@ -409,7 +419,7 @@ function renderMembers(){
     const s=document.createElement("span");s.textContent=m.name+" ("+(m.role==="admin"?"Admin":"User")+")";
     const x=document.createElement("button");x.type="button";x.textContent="×";
     x.setAttribute("aria-label","ลบสมาชิก "+m.name);
-    x.addEventListener("click",()=>removeMember(m.id));
+    x.addEventListener("click",()=>{x.disabled=true;x.textContent="กำลังลบ…";removeMember(m.id,msg=>{x.disabled=false;x.textContent="×";say(msg)})});
     li.append(s,x);return li;
   });
   $("members").replaceChildren(...items);
@@ -449,7 +459,7 @@ function renderDetail(){
   $("editform").hidden=!(w&&editing);
   $("editbtn").textContent=editing?"ปิดการแก้ไข":"แก้ไขอัลบั้ม";
   $("dhint").textContent=a.url?"":"อัลบั้มนี้ยังไม่มีลิงก์ Google Photos กดแก้ไขอัลบั้มเพื่อใส่ลิงก์";
-  const g=$("pgrid");g.dataset.size=prefs.size;
+  const g=$("pgrid");g.dataset.size=prefs.size;g.dataset.cols=prefs.playout;$("prefresh").hidden=!w;
   if(!list.length){
     const p=document.createElement("p");p.className="empty";
     p.textContent=onlyPFav?"ยังไม่มีรูปที่กดถูกใจ":"ยังไม่มีรูปในอัลบั้มนี้";
@@ -479,7 +489,12 @@ function renderDetail(){
     return t;
   }));
 }
-async function deleteAlbum(a){if(await run(async()=>{await api("deleteAlbum",{id:a.id});await reload()},dsay))history.back()}
+async function deleteAlbum(a){
+  const b=$("edel");b.disabled=true;b.textContent="กำลังลบ…";dsay("กำลังลบอัลบั้ม โปรดรอสักครู่ (ห้ามกดซ้ำ)…");
+  const ok=await run(async()=>{await api("deleteAlbum",{id:a.id});await reload()},dsay);
+  b.disabled=false;b.textContent="ลบอัลบั้ม";armedA=false;
+  if(ok)history.back();
+}
 
 /* ---------- lightbox: a horizontal scroll-snap scroller ---------- */
 let lbN=0,lbOpener=null;
@@ -530,7 +545,8 @@ document.addEventListener("keydown",e=>{
 function applyAdmin(){
   $("fsdisp").hidden=!admin;$("login").hidden=admin;$("admintools").hidden=!admin;$("addMember").hidden=role!=="admin";$("members").hidden=role!=="admin";$("adminbadge").hidden=!admin;$("loginmsg").textContent="";
 }
-function applySeg(){document.querySelectorAll(".seg button[data-l]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===prefs.layout)))}
+function applyPseg(){document.querySelectorAll("#pseg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===prefs.playout)))}
+function applySeg(){applyPseg();document.querySelectorAll(".seg button[data-l]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===prefs.layout)))}
 function applySort(){
   $("sdate").textContent=sortMode==="old"?"เก่า–ใหม่":"ใหม่–เก่า";$("sname").textContent=sortMode==="za"?"ฮ–ก":"ก–ฮ";
   $("sdate").setAttribute("aria-pressed",String(sortMode==="new"||sortMode==="old"));$("sname").setAttribute("aria-pressed",String(sortMode==="az"||sortMode==="za"));
@@ -549,6 +565,8 @@ document.querySelectorAll(".seg button[data-l]").forEach(b=>b.addEventListener("
 $("pfavall").addEventListener("click",()=>{likedMode=!likedMode;if(likedMode)$("fav").setAttribute("aria-pressed","false");renderHome()});
 $("sdate").addEventListener("click",()=>{sortMode=sortMode==="new"?"old":"new";applySort();renderHome()});
 $("sname").addEventListener("click",()=>{sortMode=sortMode==="az"?"za":"az";applySort();renderHome()});
+document.querySelectorAll("#pseg button").forEach(b=>b.addEventListener("click",()=>{prefs.playout=b.dataset.p;LS.set("prefs",prefs);applyPseg();renderDetail()}));
+$("prefresh").addEventListener("click",()=>{if(view){delete cache[view];loadPhotos(view,true)}});
 $("qbtn").addEventListener("click",()=>{
   const show=$("q").hidden;$("q").hidden=!show;$("qbtn").setAttribute("aria-expanded",String(show));
   if(show)$("q").focus();else{$("q").value="";renderHome()}
@@ -558,9 +576,12 @@ $("fav").addEventListener("click",e=>{
   e.currentTarget.setAttribute("aria-pressed",String(on));if(on)likedMode=false;renderHome();
 });
 $("login").addEventListener("submit",async e=>{
-  e.preventDefault();adminCode=$("code").value.trim();
+  e.preventDefault();if(saving)return;
+  const lb=e.target.querySelector("button[type=submit]"),l0=lb.textContent;
+  saving=true;lb.disabled=true;lb.textContent="กำลังเข้าสู่ระบบ…";$("loginmsg").textContent="";
+  adminCode=$("code").value.trim();
   try{const au=await api("auth");role=au.role;admin=true;SS.set("role",role);SS.set("code",adminCode);$("code").value="";applyAdmin();render()}
-  catch(x){adminCode="";$("loginmsg").textContent=!API_URL.startsWith("https://")?"ยังไม่ได้ใส่ API_URL (Web App URL) ในไฟล์ index.html":x&&x.message==="unauthorized"?"รหัสไม่ถูกต้อง (ตรวจรหัสและสถานะในแท็บ MEMBERS)":x&&x.message==="locked"?"ลองผิดหลายครั้ง รอสักครู่แล้วลองใหม่":"เชื่อมต่อ Apps Script ไม่ได้ ตรวจว่า Deploy เป็น Anyone และใช้ลิงก์ /exec ถูกต้อง"}
+  catch(x){adminCode="";$("loginmsg").textContent=!API_URL.startsWith("https://")?"ยังไม่ได้ใส่ API_URL (Web App URL) ในไฟล์ index.html":x&&x.message==="unauthorized"?"รหัสไม่ถูกต้อง (ตรวจรหัสและสถานะในแท็บ MEMBERS)":x&&x.message==="locked"?"ลองผิดหลายครั้ง รอสักครู่แล้วลองใหม่":"เชื่อมต่อ Apps Script ไม่ได้ ตรวจว่า Deploy เป็น Anyone และใช้ลิงก์ /exec ถูกต้อง"} finally{saving=false;lb.disabled=false;lb.textContent=l0}
 });
 $("logout").addEventListener("click",()=>{admin=false;role="";SS.set("role",null);editing=false;armedP=null;adminCode="";SS.set("code",null);$("panel").hidden=true;$("gear").setAttribute("aria-expanded","false");applyAdmin();render()});
 $("addMember").addEventListener("submit",async e=>{
