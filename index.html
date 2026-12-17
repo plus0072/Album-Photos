@@ -55,7 +55,11 @@ legend{font:500 1rem var(--f-display);padding:0 8px 0 0}
 .chips li{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 12px;font-size:.9rem}
 .chips button{padding:0 8px;background:transparent;color:var(--muted);font-size:1.1rem;line-height:1.6}
 .sub{margin:16px 0 4px;font-size:.9rem;color:var(--muted)}
-.tools{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr auto;gap:12px;align-items:end;margin-bottom:8px}
+.tools{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:end;margin-bottom:6px}
+.tools label{flex:1 1 105px;max-width:150px;font-size:.7rem;gap:2px}
+.tools label:first-child{flex:2 1 150px;max-width:220px}
+.tools input,.tools select{padding:3px 7px;font-size:.8rem;border-radius:5px}
+.tools button{padding:4px 10px;font-size:.8rem}
 .fav[aria-pressed=true]{background:var(--heart);color:#fff;border-color:var(--heart)}
 .note{color:var(--muted);font-size:.875rem;margin:8px 0 14px;min-height:1.4em}
 .grid{--ratio:3/2;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
@@ -97,8 +101,8 @@ legend{font:500 1rem var(--f-display);padding:0 8px 0 0}
 .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;padding:0;font-size:1.6rem;line-height:1;background:rgba(0,0,0,.55);color:var(--lb-fg);border:1px solid rgba(255,255,255,.35)}
 .nav.prev{left:max(8px,env(safe-area-inset-left,0px))}
 .nav.next{right:max(8px,env(safe-area-inset-right,0px))}
-@media(max-width:760px){.tools,.afields,.efields{grid-template-columns:1fr 1fr}.tools label:first-child,.afields label:nth-child(-n+2),.efields label:first-child,.efields label:last-of-type{grid-column:1/-1}}
-@media(max-width:420px){.tools,.afields,.efields{grid-template-columns:1fr}.nav{display:none}}
+@media(max-width:760px){.afields,.efields{grid-template-columns:1fr 1fr}.tools label:first-child,.afields label:nth-child(-n+2),.efields label:first-child,.efields label:last-of-type{grid-column:1/-1}}
+@media(max-width:420px){.afields,.efields{grid-template-columns:1fr}.nav{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 
@@ -171,7 +175,6 @@ legend{font:500 1rem var(--f-display);padding:0 8px 0 0}
     <h2 id="dtitle"></h2>
     <p class="meta" id="dmeta"></p>
     <div class="dact">
-      <a id="dlink" target="_blank" rel="noopener" hidden>เปิดต้นฉบับใน Google Photos ↗</a>
       <span id="adminacts" class="dact" hidden style="margin:0">
         <button type="button" id="addphotos">เพิ่มรูป</button>
         <button type="button" id="editbtn" class="ghost">แก้ไขอัลบั้ม</button>
@@ -366,7 +369,6 @@ function renderDetail(){
   const n=list.length||a.count||0;
   if(n)bits.push(n+" รูป");
   $("dmeta").textContent=bits.join(" · ");
-  const ok=isHttps(a.url);$("dlink").hidden=!ok;if(ok)$("dlink").href=a.url;
   $("adminacts").hidden=!w;
   $("addphotos").hidden=true;
   $("editform").hidden=!(w&&editing);
