@@ -303,7 +303,7 @@ async function fillCovers(){
   covering=false;
 }
 async function addAlbum(a){return run(async()=>{await api("addAlbum",{album:a});await reload()})}
-async function addMember(name,code,role){return run(async()=>{await api("addMember",{name,code,role});await reload()},msg=>{$("loginmsg").textContent=msg;say(msg)})}
+async function addMember(name,code,role){return run(async()=>{await api("addMember",{name,newCode:code,role});await reload()},msg=>{$("loginmsg").textContent=msg;say(msg)})}
 async function removeMember(id){return run(async()=>{await api("removeMember",{id});await reload()})}
 async function loadPhotos(id){
   dsay("กำลังดาวน์โหลดภาพ…");
